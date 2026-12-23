@@ -1,0 +1,10 @@
+[
+  {
+    "role": "system",
+    "content": "{{system_message}}"
+  },
+  {
+    "role": "user",
+    "content": "PR Title: {{pr_title}}\n\nPR Description:\n{{pr_body}}\n\nDiff:\n```diff\n{{diff}}\n```"
+  }
+]

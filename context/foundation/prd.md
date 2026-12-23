@@ -17,33 +17,33 @@ timeline_budget:
 
 ## Vision & Problem Statement
 
-Osoby pracujące z danymi — BI developerzy, data engineerzy — nie mają prostego narzędzia do weryfikacji, czy dane w tabelach PostgreSQL są aktualne i kompletne. Odkrycie problemu z jakością danych następuje zbyt późno: po tym jak błędne lub nieświeże dane trafiają do raportów i dashboardów. Dziś sprawdzanie świeżości i wolumenu odbywa się ręcznie — przez `SELECT COUNT(*)`, `MAX(updated_at)` i podobne zapytania uruchamiane ad hoc, per tabela, bez historii wyników.
+Osoby pracujące z danymi — BI developerzy, data engineerzy — nie mają prostego narzędzia do weryfikacji, czy dane w tabelach PostgreSQL lub MySQL są aktualne i kompletne. Odkrycie problemu z jakością danych następuje zbyt późno: po tym jak błędne lub nieświeże dane trafiają do raportów i dashboardów. Dziś sprawdzanie świeżości i wolumenu odbywa się ręcznie — przez `SELECT COUNT(*)`, `MAX(updated_at)` i podobne zapytania uruchamiane ad hoc, per tabela, bez historii wyników.
 
-Brakującym ogniwem jest narzędzie, które zamienia te jednorazowe zapytania w trwałe, nazwane reguły i pozwala uruchomić je jednym kliknięciem, zobaczyć wynik per reguła i prześledzić historię w czasie. DataPulse wypełnia tę lukę bez schedulera, alertów ani złożonej konfiguracji.
+Brakującym ogniwem jest narzędzie, które zamienia te jednorazowe zapytania w trwałe, nazwane reguły i pozwala uruchamiać je ręcznie lub harmonogramem, zobaczyć wynik per reguła i prześledzić historię w czasie. DataPulse jest aplikacją webową Django z rejestracją i logowaniem; użytkownicy zarządzają własnymi połączeniami oraz regułami. Aplikacja obsługuje też API i opcjonalne powiadomienia e-mail/Slack.
 
 ## User & Persona
 
-**Primary persona:** BI developer lub data engineer pracujący w organizacji używającej PostgreSQL jako źródła danych dla raportów i dashboardów. Zna SQL, rozumie strukturę swoich baz danych. Sprawdza jakość danych przed oddaniem pracy, po incydencie z błędnymi danymi lub w ramach rutynowego monitoringu. Nie potrzebuje narzędzia enterprise — potrzebuje czegoś, co działa szybko i nie wymaga konfigurowania infrastruktury.
+**Primary persona:** BI developer lub data engineer pracujący w organizacji używającej PostgreSQL lub MySQL jako źródła danych dla raportów i dashboardów. Zna SQL, rozumie strukturę swoich baz danych. Sprawdza jakość danych przed oddaniem pracy, po incydencie z błędnymi danymi lub w ramach rutynowego monitoringu. Nie potrzebuje narzędzia enterprise — potrzebuje czegoś, co działa szybko i nie wymaga konfigurowania infrastruktury.
 
 ## Success Criteria
 
 ### Primary
-Użytkownik definiuje reguły dla tabel PostgreSQL, klika „Uruchom sprawdzenie" i widzi wynik per reguła (OK / FAIL / NEVER RUN) z wartością zmierzoną obok progu. Historia wyników jest zapisywana i dostępna do przeglądania.
+Zalogowany użytkownik definiuje własne reguły dla tabel PostgreSQL lub MySQL, uruchamia je ręcznie albo korzysta z harmonogramu i widzi status per reguła (OK / FAIL / ERROR / NEVER RUN) z wartością zmierzoną obok progu. Historia jest zapisywana w bazie aplikacji; użytkownik widzi wyłącznie własne reguły i wyniki.
 
 ### Secondary
 Możliwość drill-down na historię konkretnej reguły — tabela lub wykres ostatnich N wyników w czasie z możliwością oceny trendu.
 
 ### Guardrails
-- Connection string do PostgreSQL nie jest nigdy wyświetlany w UI, logowany ani zapisywany poza plikiem .env.
+- Connection stringi do monitorowanych baz są danymi wrażliwymi. UI pokazuje zamaskowany URL; wartości nie mogą trafiać do logów, odpowiedzi HTTP, dokumentacji ani repozytorium. Połączenia monitorowane są oddzielone od konfiguracji bazy aplikacji.
 - Błąd połączenia z bazą lub błąd pojedynczego zapytania SQL nie crasha aplikacji — użytkownik widzi czytelny komunikat błędu dla danej reguły, pozostałe reguły są sprawdzane dalej.
 
 ## User Stories
 
 ### US-01: Pierwsze sprawdzenie
 
-- **Given** użytkownik skonfigurował .env z connection stringiem do PostgreSQL i ma zdefiniowaną co najmniej jedną regułę
+- **Given** zalogowany użytkownik ma własne połączenie PostgreSQL lub MySQL oraz co najmniej jedną przypisaną do niego regułę
 - **When** klika przycisk „Uruchom sprawdzenie"
-- **Then** aplikacja wykonuje zapytania do PostgreSQL dla każdej reguły i wyświetla status (OK / FAIL / ERROR) z wartością zmierzoną obok progu
+- **Then** aplikacja wykonuje zapytania do monitorowanej bazy dla reguł tego użytkownika i wyświetla status (OK / FAIL / ERROR) z wartością zmierzoną obok progu
 
 #### Acceptance Criteria
 - Każda reguła wyświetla status (OK / FAIL / ERROR) i zmierzoną wartość (np. „12 340 wierszy, próg: 10 000" lub „3h temu, próg: 1h")
@@ -64,8 +64,8 @@ Możliwość drill-down na historię konkretnej reguły — tabela lub wykres os
 ## Functional Requirements
 
 ### Konfiguracja połączenia
-- FR-001: Użytkownik może skonfigurować połączenie z PostgreSQL przez zmienne środowiskowe (plik .env). Priority: must-have.
-  > Socratic: Counter-argument: "UI do konfiguracji connection stringu byłby wygodniejszy." Resolution: odrzucone — connection string to dane wrażliwe, .env jest standardem bezpieczeństwa. UI-based config post-MVP.
+- FR-001: Zalogowany użytkownik może tworzyć i zarządzać własnymi połączeniami do PostgreSQL/MySQL przez UI. Konfiguracja bazy aplikacji pozostaje oddzielna i używa `DATABASE_URL`. Priority: must-have.
+  > Aktualna implementacja przechowuje połączenia monitorowane jako rekordy `Connection` należące do użytkownika. URL jest maskowany w UI; poświadczeń nie należy umieszczać w repozytorium, logach ani dokumentacji.
 
 ### Zarządzanie regułami
 - FR-002: Użytkownik może dodać regułę monitoringu dla tabeli (schemat.tabela + opcjonalna kolumna timestampowa + opcjonalna minimalna liczba wierszy; co najmniej jeden z dwóch warunków wymagany). Priority: must-have.
@@ -75,11 +75,11 @@ Możliwość drill-down na historię konkretnej reguły — tabela lub wykres os
   > Socratic: Counter-argument: "Edycja powinna tworzyć nową wersję reguły." Resolution: edycja in-place wystarczy w MVP — wersjonowanie reguł to post-MVP.
 
 - FR-004: Użytkownik może usunąć regułę. Priority: must-have.
-  > Socratic: Counter-argument: "Usunięcie reguły usuwa też jej historię?" Resolution: historia orphaned records pozostaje w SQLite — do decyzji implementacyjnej. Patrz Open Questions.
+  > Aktualna implementacja: `RuleResult.rule` używa `CASCADE`, więc usunięcie reguły usuwa również jej historię wyników.
 
 ### Uruchamianie sprawdzeń
-- FR-005: Użytkownik może uruchomić sprawdzenie wszystkich reguł naraz jednym kliknięciem. Priority: must-have.
-  > Socratic: Counter-argument: "Sprawdzenie wszystkich tabel może być wolne." Resolution: akceptowalne w MVP — każda reguła to jedno zapytanie SQL; równoległość post-MVP.
+- FR-005: Zalogowany użytkownik może uruchomić jednym kliknięciem wszystkie własne reguły. Priority: must-have.
+  > Uruchomienie ręczne/UI/API przechodzi przez `run_checks_for_user(user)`. Scheduler jest osobną, globalną ścieżką; `run_scheduled` wybiera należne reguły i wywołuje `run_single_rule(rule)`. `run_all_checks()` pozostaje osobną usługą.
 
 ### Widok statusu
 - FR-006: Użytkownik widzi listę reguł ze statusem per reguła (OK / FAIL / NEVER RUN / ERROR) po ostatnim przebiegu. Priority: must-have.
@@ -97,35 +97,34 @@ Możliwość drill-down na historię konkretnej reguły — tabela lub wykres os
 
 ## Non-Functional Requirements
 
-- Connection string do PostgreSQL nie opuszcza środowiska wykonania — nie jest wyświetlany w UI, logowany w plikach, wysyłany do zewnętrznych usług ani zapisywany poza plikiem .env.
+- Connection stringi do monitorowanych baz są danymi wrażliwymi: nie wolno wyświetlać ich w postaci jawnej ani zapisywać w logach, odpowiedziach HTTP, dokumentacji lub repozytorium. Baza aplikacji i monitorowane połączenia są odrębnymi zasobami.
 - Błąd dla pojedynczej reguły (timeout zapytania, nieistniejąca tabela, brak uprawnień) nie przerywa przebiegu dla pozostałych reguł — każdy błąd jest rejestrowany osobno ze statusem ERROR.
 - Aplikacja pozostaje użyteczna przy ~50 regułach bez zauważalnego spowolnienia UX (sekwencyjne zapytania, akceptowalny czas oczekiwania).
-- Wielu użytkowników może korzystać z aplikacji jednocześnie przez Streamlit server mode bez wzajemnego zakłócania sesji.
+- Użytkownicy korzystają z aplikacji Django po zalogowaniu. Widoki i API muszą ograniczać reguły, połączenia, schematy oraz wyniki do właściciela; klucz API reprezentuje konkretnego użytkownika.
 
 ## Business Logic
 
-**Reguła domeny:** Aplikacja ocenia każdą tabelę PostgreSQL względem progów zdefiniowanych przez użytkownika i klasyfikuje wynik jako OK lub FAIL na podstawie aktualnego stanu danych.
+**Reguła domeny:** Aplikacja ocenia tabele w monitorowanych bazach PostgreSQL/MySQL względem progów zdefiniowanych przez użytkownika i zapisuje wyniki OK, FAIL lub ERROR. Reguły obejmują kontrolę wolumenu/świeżości oraz własne zapytania `SELECT`.
 
 Dla reguły wolumenu: aplikacja mierzy liczbę wierszy w tabeli i porównuje z progiem minimalnym — FAIL jeśli liczba wierszy jest niższa od progu. Dla reguły freshness: aplikacja mierzy wiek ostatniego rekordu w kolumnie timestampowej wskazanej przez użytkownika i porównuje z progiem maksymalnego wieku — FAIL jeśli ostatni rekord jest starszy niż próg. Gdy reguła definiuje oba warunki jednocześnie, wynik jest FAIL jeśli którykolwiek z warunków nie jest spełniony.
 
-Wynik każdego przebiegu jest utrwalany w lokalnej bazie SQLite — wraz z timestampem, statusem i zmierzonymi wartościami — tworząc historię jakości danych dostępną do późniejszego przeglądania.
+Wynik każdego przebiegu jest utrwalany w bazie aplikacji — SQLite lokalnie/testowo albo bazie skonfigurowanej przez `DATABASE_URL` w środowisku wdrożeniowym — wraz z timestampem, statusem i zmierzonymi wartościami. Baza aplikacji przechowuje m.in. użytkowników, reguły, połączenia oraz historię; nie jest bazą monitorowaną.
 
 ## Access Control
 
-Brak uwierzytelniania w MVP — aplikacja działa w zaufanej sieci wewnętrznej. Wielu użytkowników może korzystać jednocześnie (Streamlit server mode). Brak ról — wszyscy użytkownicy mają identyczne uprawnienia do zarządzania regułami i przeglądania historii.
+Aplikacja używa uwierzytelniania Django: rejestracji/logowania dla UI oraz kluczy API dla endpointów REST. Reguły, połączenia i integracje są przypisane do użytkownika; widoki i API weryfikują własność przed odczytem lub modyfikacją. Klucze API są przechowywane jako hashe. Nie ma modelu organizacji, współdzielonych przestrzeni roboczych ani hierarchii ról dla zwykłych kont; dostęp administracyjny Django jest odrębny.
 
-## Non-Goals
+## Non-Goals (aktualny zakres)
 
-- **Scheduler / automatyczne uruchamianie sprawdzeń** — sprawdzanie jest wyłącznie ręczne w MVP.
-- **Alerty email lub inne powiadomienia** — brak kanału powiadomień w MVP.
-- **Obsługa wielu instancji PostgreSQL w MVP** — jeden connection string w MVP (S-01/S-02). Connection management przez UI wchodzi jako S-03 post-deploy (uzgodniono 2026-09-23: model Connection z zaszyfrowanym URL, granulacja per projekt/środowisko).
-- **Status WARNING (próg ostrzegawczy)** — binarne OK/FAIL wystarczy w MVP; progi ostrzegawcze to post-MVP.
-- **Wersjonowanie reguł** — edycja in-place bez historii zmian konfiguracji.
-- **Uwierzytelnianie i autoryzacja użytkowników** — dostęp niekontrolowany w MVP (zaufana sieć).
-- **Eksport wyników** — brak eksportu do CSV/Excel/API w MVP.
-- **Równoległe wykonywanie zapytań** — zapytania sekwencyjne w MVP; równoległość post-MVP.
+- **Organizacje, współdzielone przestrzenie robocze i role zespołowe** — własność jest przypisana do pojedynczego konta użytkownika.
+- **SSO/MFA i zaawansowane zarządzanie tożsamością** — w aplikacji używane jest uwierzytelnianie Django.
+- **Wersjonowanie reguł** — edycja zmienia bieżącą konfigurację; historia zmian definicji nie jest przechowywana.
+- **Status `WARNING` jako wynik sprawdzenia** — wyniki mają status `OK`, `FAIL` lub `ERROR`; `WARNING` jest poziomem ważności reguły, nie statusem przebiegu.
+- **Równoległe wykonywanie reguł** — reguły są wykonywane sekwencyjnie.
+- **Silniki monitorowane inne niż PostgreSQL i MySQL** — nie są obecnie obsługiwane.
+- **Funkcje AI w aplikacji produktowej** — ewentualne narzędzia przeglądu kodu w CI są elementem procesu repozytorium, a nie funkcją DataPulse.
 
-## Open Questions
+## Current Implementation Notes
 
-1. **Co dzieje się z historią reguły po jej usunięciu?** — Czy rekordy historii w SQLite są usuwane razem z regułą (cascade delete), czy pozostają jako orphaned records? Owner: użytkownik / implementator. Block: nie (decyzja implementacyjna, nie blokuje MVP).
-2. **Ile ostatnich przebiegów wyświetlać w drill-down per reguła (domyślna wartość N)?** — Propozycja: 20 ostatnich przebiegów lub ostatnie 30 dni, cokolwiek jest mniejsze. Owner: użytkownik. Block: nie (można domyślnie 20, zmienialne w konfiguracji).
+1. Usunięcie reguły usuwa jej wyniki przez relację `RuleResult.rule` z `on_delete=CASCADE`.
+2. Widok historii i endpoint wyników API udostępniają maksymalnie 20 ostatnich wyników.

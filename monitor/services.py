@@ -17,6 +17,7 @@ import pymysql.err
 from django.db import models
 from django.utils import timezone
 
+from .domain.check_evaluation import custom_sql_fails, volume_rule_fails
 from .email_service import notify_rule_result, send_digest_notification
 from .models import CheckRun, Connection, Rule, RuleResult
 
@@ -277,23 +278,9 @@ def _check_custom_sql(conn, rule: Rule, provider: str = 'postgresql') -> dict:
             cur.execute(sql)
             row = cur.fetchone()
 
-        if row is None:
-            result['status'] = RuleResult.Status.FAIL
-            # Sampling: re-run validated SQL on a new cursor to capture failing rows
-            if provider is not None:
-                with conn.cursor() as sample_cur:
-                    sample_cur.execute(timeout_sql)
-                    result['sample_rows'] = _fetch_sample_rows(sample_cur, sql)
-            return result
-
-        val = row[0]
-        falsy = {False, 0, '0', 'f', 'false', 'no', 'n', None}
-        if isinstance(val, str):
-            val_norm = val.strip().lower()
-        else:
-            val_norm = val
-
-        if val_norm in falsy:
+        has_row = row is not None
+        value = row[0] if has_row else None
+        if custom_sql_fails(has_row=has_row, value=value):
             result['status'] = RuleResult.Status.FAIL
             # Sampling: re-run validated SQL on a new cursor to capture failing rows
             if provider is not None:
@@ -321,6 +308,7 @@ def _check_volume_freshness(conn, rule: Rule, provider: str = 'postgresql') -> d
     # characters are string literals, not identifier quotes. Use backticks for
     # MySQL; keep ANSI double-quote style for PostgreSQL.
     q = '`' if provider == 'mysql' else '"'
+    raw_age_hours = None
 
     try:
         with conn.cursor() as cur:
@@ -330,8 +318,6 @@ def _check_volume_freshness(conn, rule: Rule, provider: str = 'postgresql') -> d
                 cur.execute(f'SELECT COUNT(*) FROM {table}')  # noqa: S608
                 (count,) = cur.fetchone()
                 result['row_count'] = count
-                if count < rule.min_row_count:
-                    result['status'] = RuleResult.Status.FAIL
 
             if rule.timestamp_column and rule.max_age_hours is not None:
                 col = f'{q}{rule.timestamp_column}{q}'
@@ -344,11 +330,18 @@ def _check_volume_freshness(conn, rule: Rule, provider: str = 'postgresql') -> d
                         f'SELECT TIMESTAMPDIFF(SECOND, MAX({col}), NOW()) / 3600 FROM {table}'  # noqa: S608
                     )
                 cur.execute(freshness_sql)
-                (age_hours,) = cur.fetchone()
-                result['last_record_age_hours'] = float(age_hours) if age_hours is not None else None
+                (raw_age_hours,) = cur.fetchone()
+                result['last_record_age_hours'] = (
+                    float(raw_age_hours) if raw_age_hours is not None else None
+                )
 
-                if age_hours is None or age_hours > rule.max_age_hours:
-                    result['status'] = RuleResult.Status.FAIL
+        if volume_rule_fails(
+            row_count=result['row_count'] if result['row_count'] is not None else 0,
+            min_row_count=rule.min_row_count,
+            age_hours=raw_age_hours,
+            max_age_hours=rule.max_age_hours if rule.timestamp_column else None,
+        ):
+            result['status'] = RuleResult.Status.FAIL
 
     except (psycopg2.Error, pymysql.err.Error) as e:
         result['status'] = RuleResult.Status.ERROR
@@ -505,12 +498,12 @@ def run_single_rule(rule: Rule) -> RuleResult:
 
 
 def run_checks_for_user(user) -> CheckRun:
-    """Run all checks for rules owned by a specific user.
+    """Run checks only for the given user.
 
-    Used by the UI-triggered run_checks view so that pressing 'Run Checks'
-    only executes rules belonging to the logged-in user.  The cron management
-    command (run_scheduled) continues to call run_all_checks() which is
-    intentionally unscoped.
+    The UI run button and API run-all endpoint call this user-scoped service.
+    The scheduled command, `run_scheduled`, selects due rules across all users
+    and calls `run_single_rule(rule)`. `run_all_checks()` is a separate,
+    unscoped service and is not the scheduled entrypoint.
     """
     run = CheckRun.objects.create()
     rules = Rule.objects.filter(user=user).select_related('connection')

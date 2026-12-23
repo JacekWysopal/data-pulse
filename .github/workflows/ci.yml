@@ -6,23 +6,34 @@ on:
   pull_request:
     branches: [dev, master]
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
 
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+
       - name: Install dependencies
-        working-directory: data-pulse
         run: pip install -r requirements.txt
 
-      - name: Run tests
-        working-directory: data-pulse
+      - name: Test AI reviewer metadata input
+        run: node --test tests/test_ai_review_metadata.cjs
+
+      - name: Test AI review workflow contracts
+        run: python -m unittest discover -s tests -p 'test_ai_review_workflow.py' -v
+
+      - name: Run Django tests
         env:
           SECRET_KEY: ci-secret-key-not-for-production
           DEBUG: 'True'

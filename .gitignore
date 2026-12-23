@@ -5,6 +5,9 @@ __pycache__/
 *.pyd
 *.egg-info/
 dist/
+# The composite action executes these checked-in runtime scripts.
+!/.github/actions/ai-reviewer/dist/
+!/.github/actions/ai-reviewer/dist/*.js
 build/
 
 # Virtual environment
