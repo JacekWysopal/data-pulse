@@ -1,12 +1,15 @@
 """
 Seed command — wypełnia bazę przykładowymi regułami i historią wyników.
-Uruchomienie: python manage.py seed_demo
+Uruchomienie: python manage.py seed_demo [--user <username>]
+Domyślnie reguły należą do pierwszego superusera; jeśli żaden nie istnieje,
+komenda kończy się bez tworzenia danych.
 Idempotentny — nie tworzy duplikatów jeśli reguły już istnieją.
 """
 import random
 from datetime import timedelta
 
-from django.core.management.base import BaseCommand
+from django.contrib.auth import get_user_model
+from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
 from monitor.models import CheckRun, Rule, RuleResult
@@ -44,13 +47,35 @@ def _make_result(run, rule, status, row_count=None, age_hours=None, error=''):
 class Command(BaseCommand):
     help = 'Seed demo rules and check history'
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            '--user',
+            dest='user',
+            default=None,
+            help='Username that will own the seeded rules. Defaults to the first superuser.',
+        )
+
     def handle(self, *args, **options):
         created = 0
+        User = get_user_model()
+        username = options.get('user')
+
+        if username:
+            try:
+                owner = User.objects.get(username=username)
+            except User.DoesNotExist:
+                raise CommandError(f'User "{username}" does not exist.')
+        else:
+            owner = User.objects.filter(is_superuser=True).order_by('pk').first()
+            if owner is None:
+                self.stdout.write('  Brak superusera — pomijam seed demo (utwórz konto i uruchom ponownie).')
+                return
 
         # 1. Utwórz / zaktualizuj reguły
         rule_objs = []
         for name, schema, table, ts_col, max_age, min_rows in RULES:
             rule, new = Rule.objects.get_or_create(
+                user=owner,
                 name=name,
                 defaults=dict(
                     schema_name=schema,
