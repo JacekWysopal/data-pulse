@@ -6,11 +6,11 @@ Uses SQLite (default test DB) for Django models.
 Services layer is tested with mocked psycopg2 connections.
 """
 import json
-from datetime import time
+from datetime import time, timedelta
 from unittest.mock import MagicMock, patch, call
 
 from django.contrib.auth.models import User
-from django.test import Client, TestCase
+from django.test import Client, SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
@@ -83,6 +83,45 @@ class ConnectionModelTest(TestCase):
         self.assertIn('user', masked)
         self.assertIn('host', masked)
 
+    def test_masked_url_hides_query_password(self):
+        from urllib.parse import parse_qsl, urlparse
+
+        query_password = 'synthetic-query-password-123456'
+        ssl_password = 'synthetic-ssl-password-123456'
+        conn = make_connection(
+            url=(
+                'postgresql://user@host:5432/db?password='
+                f'{query_password}&PaSsWoRd={query_password}'
+                f'&sslpassword={ssl_password}&sslmode=require'
+            ),
+            user=self.user,
+        )
+        masked = conn.masked_url
+
+        self.assertNotIn(query_password, masked, 'Query password must be masked.')
+        self.assertNotIn(ssl_password, masked, 'TLS key password must be masked.')
+        query_params = parse_qsl(urlparse(masked).query)
+        self.assertEqual(
+            [
+                value
+                for key, value in query_params
+                if key.casefold() in {'password', 'sslpassword'}
+            ],
+            ['***', '***', '***'],
+            'Parsed password query parameters must be masked.',
+        )
+        self.assertIn(('sslmode', 'require'), query_params)
+
+    def test_masked_url_redacts_libpq_keyword_value_connection_string(self):
+        connection_password = 'synthetic-dsn-password-123456'
+        conn = make_connection(
+            url=f"host=synthetic-host dbname=synthetic-db password='{connection_password}'",
+            user=self.user,
+        )
+
+        self.assertNotIn(connection_password, conn.masked_url)
+        self.assertEqual(conn.masked_url, '***')
+
     def test_masked_url_empty_string_on_empty_url(self):
         conn = Connection(name='empty', user=self.user)
         conn._database_url = ''
@@ -125,10 +164,12 @@ class RuleModelTest(TestCase):
 
     def test_last_result_returns_latest(self):
         rule = make_rule(min_rows=1, user=self.user)
-        run1 = CheckRun.objects.create(finished_at=timezone.now())
-        run2 = CheckRun.objects.create(finished_at=timezone.now())
-        RuleResult.objects.create(run=run1, rule=rule, status='OK')
-        r2 = RuleResult.objects.create(run=run2, rule=rule, status='FAIL')
+        earlier = timezone.now() - timedelta(seconds=1)
+        later = earlier + timedelta(seconds=1)
+        run1 = CheckRun.objects.create(finished_at=earlier)
+        run2 = CheckRun.objects.create(finished_at=later)
+        RuleResult.objects.create(run=run1, rule=rule, status='OK', checked_at=earlier)
+        r2 = RuleResult.objects.create(run=run2, rule=rule, status='FAIL', checked_at=later)
         self.assertEqual(rule.last_result.pk, r2.pk)
 
 
@@ -195,6 +236,15 @@ class CheckVolumeFreshnessTest(TestCase):
         rule = make_rule(ts_col='created_at', max_age=1, user=self.user)
         conn = self._mock_conn((3.0,))
         result = _check_volume_freshness(conn, rule)
+        self.assertEqual(result['status'], 'FAIL')
+
+    def test_freshness_decimal_precision_is_preserved(self):
+        from decimal import Decimal
+        from .services import _check_volume_freshness
+        rule = make_rule(ts_col='created_at', max_age=2, user=self.user)
+        conn = self._mock_conn((Decimal('2.0000000000000001'),))
+        result = _check_volume_freshness(conn, rule)
+        self.assertEqual(result['last_record_age_hours'], 2.0)
         self.assertEqual(result['status'], 'FAIL')
 
     def test_freshness_null_age_fails(self):
@@ -311,7 +361,8 @@ class CheckCustomSQLTest(TestCase):
 
     def test_empty_sql_error(self):
         from .services import _check_custom_sql
-        rule = self._make_sql_rule('')
+        rule = self._make_sql_rule('SELECT 1')
+        rule.custom_sql = ''
         conn = MagicMock()
         result = _check_custom_sql(conn, rule)
         self.assertEqual(result['status'], 'ERROR')
@@ -360,6 +411,102 @@ class CheckCustomSQLTest(TestCase):
         result = _check_custom_sql(conn, rule)
         self.assertEqual(result['status'], 'ERROR')
         self.assertIn('syntax error', result['error_message'])
+
+
+# ═══════════════════════════════════════════════════════════════════
+#  Domain — pure check evaluation
+# ═══════════════════════════════════════════════════════════════════
+
+class RuleEvaluationDomainTest(SimpleTestCase):
+
+    def setUp(self):
+        from .domain.check_evaluation import custom_sql_fails, volume_rule_fails
+
+        self.custom_sql_fails = custom_sql_fails
+        self.volume_rule_fails = volume_rule_fails
+
+    def test_volume_threshold_count_boundary(self):
+        cases = ((9, True), (10, False), (11, False))
+        for row_count, expected in cases:
+            with self.subTest(row_count=row_count):
+                self.assertEqual(
+                    self.volume_rule_fails(
+                        row_count=row_count,
+                        min_row_count=10,
+                        age_hours=None,
+                        max_age_hours=None,
+                    ),
+                    expected,
+                )
+
+    def test_freshness_threshold_age_boundary_and_missing_age(self):
+        cases = ((1.5, False), (2.0, False), (2.5, True), (None, True))
+        for age_hours, expected in cases:
+            with self.subTest(age_hours=age_hours):
+                self.assertEqual(
+                    self.volume_rule_fails(
+                        row_count=0,
+                        min_row_count=None,
+                        age_hours=age_hours,
+                        max_age_hours=2,
+                    ),
+                    expected,
+                )
+
+    def test_freshness_decimal_precision_is_preserved(self):
+        from decimal import Decimal
+
+        self.assertTrue(
+            self.volume_rule_fails(
+                row_count=0,
+                min_row_count=None,
+                age_hours=Decimal('2.0000000000000001'),
+                max_age_hours=2,
+            )
+        )
+
+    def test_combined_volume_and_freshness_conditions(self):
+        cases = (
+            (9, 1.0, True),
+            (10, 2.5, True),
+            (10, 2.0, False),
+        )
+        for row_count, age_hours, expected in cases:
+            with self.subTest(row_count=row_count, age_hours=age_hours):
+                self.assertEqual(
+                    self.volume_rule_fails(
+                        row_count=row_count,
+                        min_row_count=10,
+                        age_hours=age_hours,
+                        max_age_hours=2,
+                    ),
+                    expected,
+                )
+
+    def test_unconfigured_thresholds_do_not_fail(self):
+        self.assertFalse(
+            self.volume_rule_fails(
+                row_count=0,
+                min_row_count=None,
+                age_hours=None,
+                max_age_hours=None,
+            )
+        )
+
+    def test_custom_sql_without_row_fails(self):
+        self.assertTrue(self.custom_sql_fails(has_row=False, value=True))
+
+    def test_custom_sql_false_like_values_fail(self):
+        values = (False, 0, '0', 'f', 'false', 'no', 'n', None, ' False ')
+        for value in values:
+            with self.subTest(value=value):
+                self.assertTrue(self.custom_sql_fails(has_row=True, value=value))
+
+    def test_custom_sql_truthy_values_pass(self):
+        values = (True, 1, 'true', 'yes', 'y', ' result ')
+        for value in values:
+            with self.subTest(value=value):
+                self.assertFalse(self.custom_sql_fails(has_row=True, value=value))
 
 
 # ═══════════════════════════════════════════════════════════════════
@@ -527,9 +674,15 @@ class RunSingleRuleTest(TestCase):
 
 class RuleFormTest(TestCase):
 
+    def setUp(self):
+        self.user = User.objects.create_user('rule_form_user', password='pass')
+        self.connection = make_connection(user=self.user)
+
     def _post(self, data):
         from .forms import RuleForm
-        return RuleForm(data)
+        form_data = {'connection': self.connection.pk, 'severity': 'critical'}
+        form_data.update(data)
+        return RuleForm(form_data, user=self.user)
 
     def test_volume_rule_valid(self):
         form = self._post({
@@ -942,7 +1095,7 @@ class RunChecksViewTest(TestCase):
         mock_run.return_value = MagicMock(ok_count=1, fail_count=0, error_count=0)
         r = self.client.post(reverse('monitor:run_checks'))
         self.assertRedirects(r, reverse('monitor:dashboard'))
-        mock_run.assert_called_once()
+        mock_run.assert_called_once_with(self.user)
 
     @patch('monitor.views.run_single_rule')
     def test_run_single_redirects(self, mock_run):
@@ -977,6 +1130,53 @@ class RunChecksViewTest(TestCase):
     def test_run_all_get_ignored(self):
         r = self.client.get(reverse('monitor:run_checks'))
         self.assertRedirects(r, reverse('monitor:dashboard'))
+
+
+class RunChecksForUserIsolationTest(TestCase):
+    """A user-triggered service run must not touch another user's rules."""
+
+    def setUp(self):
+        self.user_a = User.objects.create_user('run_user_a', password='pass')
+        self.user_b = User.objects.create_user('run_user_b', password='pass')
+        self.connection_a = make_connection(
+            name='run_a_conn', url='synthetic-connection-marker-a', user=self.user_a,
+        )
+        self.connection_b = make_connection(
+            name='run_b_conn', url='synthetic-connection-marker-b', user=self.user_b,
+        )
+        self.rule_a = make_rule(
+            name='run_a_rule', min_rows=1, connection=self.connection_a, user=self.user_a,
+        )
+        self.rule_b = make_rule(
+            name='run_b_rule', min_rows=1, connection=self.connection_b, user=self.user_b,
+        )
+
+    @patch('monitor.services._check_rule')
+    @patch('monitor.services._open_conn')
+    def test_run_checks_for_user_processes_only_requested_users_rules(
+        self, mock_open_conn, mock_check_rule,
+    ):
+        from .services import run_checks_for_user
+
+        monitored_conn = MagicMock()
+        mock_open_conn.return_value = monitored_conn
+        mock_check_rule.return_value = {
+            'status': RuleResult.Status.OK,
+            'row_count': 10,
+            'last_record_age_hours': None,
+            'error_message': '',
+            'sample_rows': None,
+        }
+
+        run = run_checks_for_user(self.user_a)
+
+        mock_open_conn.assert_called_once_with('synthetic-connection-marker-a', 'postgresql')
+        mock_check_rule.assert_called_once_with(monitored_conn, self.rule_a, 'postgresql')
+        monitored_conn.close.assert_called_once_with()
+        results = list(RuleResult.objects.filter(run=run).select_related('rule'))
+        self.assertEqual([result.rule_id for result in results], [self.rule_a.pk])
+        self.assertEqual(results[0].status, RuleResult.Status.OK)
+        self.assertFalse(RuleResult.objects.filter(run=run, rule=self.rule_b).exists())
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -1086,6 +1286,7 @@ class RuleFormScheduleTest(TestCase):
             'timestamp_column': '',
             'max_age_hours': '',
             'min_row_count': '1',
+            'severity': 'critical',
             'schedule_type': 'disabled',
             'schedule_cron': '',
         }
@@ -1433,6 +1634,7 @@ class SignupViewTest(TestCase):
     def test_signup_post_valid_creates_user(self):
         r = self.client.post('/signup/', {
             'username': 'newuser',
+            'email': 'newuser@example.test',
             'password1': 'Str0ngP@ssw0rd!',
             'password2': 'Str0ngP@ssw0rd!',
         })
@@ -1442,6 +1644,7 @@ class SignupViewTest(TestCase):
     def test_signup_post_invalid_shows_form(self):
         r = self.client.post('/signup/', {
             'username': 'newuser',
+            'email': 'newuser@example.test',
             'password1': 'password123',
             'password2': 'differentpassword',
         })
@@ -1458,6 +1661,7 @@ class SignupViewTest(TestCase):
         """Missing username should keep form invalid, User count unchanged."""
         r = self.client.post('/signup/', {
             'username': '',
+            'email': 'newuser@example.test',
             'password1': 'Str0ngP@ssw0rd!',
             'password2': 'Str0ngP@ssw0rd!',
         })
@@ -1841,6 +2045,7 @@ class RuleFormNotifyOnFailTest(TestCase):
             "min_row_count": 10,
             "rule_type": "volume_freshness",
             "connection": conn.pk,
+            "severity": "critical",
             "notify_on_fail": "on",
         })
         self.assertRedirects(r, reverse("monitor:dashboard"))
@@ -1857,6 +2062,7 @@ class RuleFormNotifyOnFailTest(TestCase):
             "min_row_count": 10,
             "rule_type": "volume_freshness",
             "connection": conn.pk,
+            "severity": "critical",
         })
         self.assertRedirects(r, reverse("monitor:dashboard"))
         rule = Rule.objects.get(name="no_notif_rule")
@@ -4392,35 +4598,41 @@ class RuleTagsDashboardTests(TestCase):
 
 
 # ═══════════════════════════════════════════════════════════════════
-#  Rule Wizard — Phase 5 Tests
+#  Rule form — single-page UI tests
 # ═══════════════════════════════════════════════════════════════════
 
 class RuleWizardUITest(TestCase):
-    """Verify the rule_create page includes wizard markup and the edit page does not."""
+    """Verify create and edit forms use the current single-page UI."""
 
     def setUp(self):
         self.user = User.objects.create_user('wizard_ui_user', password='pass')
         self.client.force_login(self.user)
         self.conn = make_connection(user=self.user)
 
-    def test_rule_create_has_wizard_steps(self):
+    def test_rule_create_shows_single_page_fields(self):
         r = self.client.get(reverse('monitor:rule_create'))
         self.assertEqual(r.status_code, 200)
-        content = r.content.decode()
-        self.assertGreaterEqual(content.count('wizard-step'), 3)
+        for field_id in ('id_name', 'id_connection', 'id_min_row_count', 'id_severity', 'id_schedule_type'):
+            with self.subTest(field_id=field_id):
+                self.assertContains(r, field_id)
 
-    def test_rule_create_has_wizard_progress(self):
+    def test_rule_create_uses_collapsible_single_page_sections(self):
         r = self.client.get(reverse('monitor:rule_create'))
-        self.assertContains(r, 'wizard-progress')
+        self.assertEqual(r.status_code, 200)
+        for section_id in ('section-connection', 'section-conditions', 'section-settings'):
+            with self.subTest(section_id=section_id):
+                self.assertContains(r, f'id="{section_id}"')
 
-    def test_rule_create_has_next_button(self):
+    def test_rule_create_has_standard_submit_action(self):
         r = self.client.get(reverse('monitor:rule_create'))
-        self.assertContains(r, 'wizard-next-btn')
+        self.assertContains(r, 'type="submit"')
+        self.assertContains(r, 'Save rule')
 
-    def test_rule_create_has_session_storage_js(self):
+    def test_rule_create_has_no_wizard_navigation(self):
         r = self.client.get(reverse('monitor:rule_create'))
-        self.assertContains(r, 'sessionStorage')
-        self.assertContains(r, 'dp_wiz_rule_create')
+        for wizard_marker in ('wizard-progress', 'wizard-step', 'wizard-next-btn', 'dp_wiz_rule_create'):
+            with self.subTest(wizard_marker=wizard_marker):
+                self.assertNotContains(r, wizard_marker)
 
     def test_rule_edit_has_no_wizard(self):
         rule = make_rule(min_rows=1, connection=self.conn, user=self.user)

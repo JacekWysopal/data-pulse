@@ -1,22 +1,25 @@
 ---
 artifact: repo-map
-generated: 2026-10-27
+generated: 2026-11-24
 repo_root: .
-history_window: 2026-10-18..HEAD @ 708cbc0 (9 dni efektywnie)
-evidence_sources: git (gh niedostępne — brak forge evidence)
-graph_coverage: "Python: ręczny odczyt importów (fallback 4), pewność niska-średnia; brak narzędzi pydeps/pyreverse"
+history_window: "2026-10-18..2026-10-28 @ 708cbc03 (historyczny snapshot; nieodświeżony)"
+working_tree_base: 819ba2738afb5688b8a695e355817cb4b72015a4
+implementation_commit: pending (local changes staged; final commit SHA not yet created)
+evidence_sources: "historyczny git-only Wide Scan + ukierunkowany odczyt kodu S-32; brak forge evidence"
+graph_coverage: "Python: historyczny ręczny graph (fallback 4, pewność niska-średnia); dodatkowa weryfikacja bieżącej krawędzi services→domain w evidence/3-structure.md"
 evidence: context/map/evidence/
 ---
 
 ## TL;DR
 
-DataPulse to webowa aplikacja Django do monitorowania jakości danych w PostgreSQL. Użytkownik definiuje reguły (volume, freshness, custom SQL), przypisuje je do połączeń z bazami danych i uruchamia sprawdzenia, które zwracają wynik OK/FAIL/ERROR. Projekt jest w fazie aktywnego budowania — 17 commitów w 9 dni przez jedną osobę wspomaganą przez AI. Największy buzz skupia się na **C2 (uruchamianie sprawdzeń)** i **P2 (fundament: modele i migracje)** — obydwa kwalifikują się do stref ryzyka. `monitor/services.py` to centrum logiki domenowej i jednocześnie największy promień rażenia w architekturze. `monitor/views.py` to monolityczny plik wejściowy obsługujący wszystkie 7 możliwości produktowych — nie jest to złamana granica, lecz ogranicza wykrywalność.
+DataPulse to aplikacja webowa Django do monitorowania jakości danych w PostgreSQL i MySQL. Zalogowani użytkownicy definiują własne reguły volume/freshness/custom SQL, przypisują je do połączeń, uruchamiają ręcznie lub przez harmonogram i przeglądają wyniki OK/FAIL/ERROR. Historyczny Wide Scan wskazywał C2 (uruchamianie sprawdzeń) i P2 (modele/migracje) jako strefy ryzyka; statystyki aktywności kończą się na końcu października 2026 i nie zostały odświeżone w tej aktualizacji. `monitor/services.py` nadal wykonuje SQL, otwiera połączenia i orkiestruje przebiegi; czyste predykaty ewaluacji znajdują się w `monitor/domain/check_evaluation.py`. `monitor/views.py` pozostaje wspólnym wejściem HTTP dla możliwości produktu. Aktualizacja S-32 jest lokalna i niezacommitowana; szczegóły i ograniczenia są w sekcji Ograniczenia.
 
 ```mermaid
 graph TD
     C1[C1 Rule management] --> P2[P2 Shared foundations]
     C1 --> C2[C2 Check execution]
     C2 --> P2
+    C2 --> D1[D1 Pure evaluation policy]
     C3[C3 Connection management] --> P2
     C4[C4 Schema introspection] --> C2
     C4 --> P2
@@ -30,7 +33,7 @@ graph TD
     C7 -.-> C6
 ```
 
-*(Graf pochodzi z evidence/3-structure.md — krawędzie przerywane to wymuszenie dekoratorem, nie import.)*
+*(Graf capability pochodzi z evidence/3-structure.md — krawędzie przerywane to wymuszenie dekoratorem, nie import. D1 jest pomocniczym modułem kodu, nie osobną możliwością biznesową; krawędź C2→D1 dodano w ukierunkowanej aktualizacji S-32.)*
 
 ---
 
@@ -41,14 +44,16 @@ graph TD
 | ID | Możliwość | Co robi | Krytyczność | Buzz — zmiana | Buzz — fix pressure | Buzz — tarcie | Buzz — uwaga | Buzz — zasięg | Trend | Gdzie mieszka |
 |----|-----------|---------|-------------|---------------|---------------------|---------------|--------------|---------------|-------|---------------|
 | C1 | Rule management | CRUD reguł (volume/freshness/custom SQL), harmonogram | **wysoka** | M¹ | L (0 prawdziwych) | L | M (2 foldery change) | M | rosnący | monitor/models.py, monitor/forms.py, monitor/views.py (rule_*), templates/monitor/rule_*.html |
-| C2 | Check execution | Uruchamianie sprawdzeń, wyniki OK/FAIL/ERROR | **wysoka** | M¹ | **M** (1 prawdziwy: dispatcher) | **H** (silent bug po refaktorze) | M | **H** (blast: C1, C4, Cron) | rosnący | monitor/services.py, monitor/views.py (run_*), monitor/management/commands/run_scheduled.py |
-| C3 | Connection management | CRUD połączeń PostgreSQL, szyfrowany URL | **wysoka** | M¹ | L (0 prawdziwych) | L | M | L | rosnący | monitor/models.py (Connection), monitor/views.py (connection_*), templates/monitor/connection_*.html |
+| C2 | Check execution | Uruchamianie sprawdzeń, wyniki OK/FAIL/ERROR | **wysoka** | M¹ | **M** (1 prawdziwy: dispatcher) | **H** (silent bug po refaktorze) | M | **H** (blast: C1, C4, Cron) | rosnący* | monitor/services.py, monitor/domain/check_evaluation.py, monitor/views.py (run_*), monitor/management/commands/run_scheduled.py |
+| C3 | Connection management | CRUD własnych połączeń PostgreSQL/MySQL | **wysoka** | M¹ | L (0 prawdziwych) | L | M | L | rosnący* | monitor/models.py (Connection), monitor/views.py (connection_*), templates/monitor/connection_*.html |
 | C4 | Schema introspection | AJAX: tabele i kolumny z monitorowanej DB | średnia | M¹ | M (współdzielony z C2) | M (session cache) | M | M | rosnący | monitor/services.py (get_schema_*), monitor/views.py (api_schema_*) |
 | C5 | Dashboard & filters | Widok główny, KPI, filtry reguł z URL persistence | średnia | M¹ | L (spillover) | L | M | L | rosnący | templates/monitor/dashboard.html, monitor/views.py (dashboard) |
 | C6 | History & reporting | Historia wyników per reguła | średnia | M | M (1 prawdziwy: view przypadkowo usunięty) | M (collateral drop) | M | L | rosnący | templates/monitor/rule_history.html, monitor/views.py (rule_history) |
 | C7 | Auth | Login/logout, ochrona widoków dekoratorem | **wysoka** | L¹ | L (spillover) | M (brak change doc, słabe testy) | L | L | rosnący | templates/login.html, data_pulse/urls.py, monitor/views.py (@login_required) |
 
 > ¹ Surowe liczby commitów zawyżone przez `monitor/views.py` (monolityczny plik mapowany na C1–C7 jednocześnie) — false-signal rule 2 + 4. Po korekcie: buzz zmiany nie jest niezależnym sygnałem dla żadnej możliwości korzystającej z views.py.
+>
+> * Trendy C2/C3 oznaczone `*` pochodzą z historycznego skanu; nie zostały ponownie obliczone dla bieżącego working tree.
 
 ### Infrastruktura i fundament
 
@@ -78,6 +83,7 @@ Wszystkie krawędzie zweryfikowane w źródle — `context/map/evidence/3-struct
 | C1 (forms.py, views.py) | P2 (models.py) | forms→models [Connection, Rule]; views→models | import — evidence | nie |
 | C1 (views.py) | C2 (services.py) | views→services [run_single_rule] | import — evidence | nie |
 | C2 (services.py, run_scheduled.py) | P2 (models.py) | services→models [CheckRun, Rule, RuleResult, Connection]; cmd→models [Rule] | import — evidence | nie |
+| C2 (`monitor/services.py`) | D1 (`monitor/domain/check_evaluation.py`) | services→czyste predykaty `custom_sql_fails` / `volume_rule_fails` | import i wywołania w working tree; `evidence/3-structure.md` — S-32 update | nie |
 | C4 (views.py) | C2 (services.py) | views→services [get_schema_tables, get_schema_columns] | import — evidence | nie |
 | C4 (views.py) | P2 (models.py) | views→models | import — evidence | nie |
 | C5, C6 (views.py) | P2 (models.py) | views→models | import — evidence | nie |
@@ -119,8 +125,9 @@ Wszystkie krawędzie zweryfikowane w źródle — `context/map/evidence/3-struct
 **Uwaga na false-signal:** surowy commit count C2 (11) jest zawyżony przez views.py — nie liczymy go jako sygnału zmiany. Trzy powyższe rodziny są niezależne.
 
 **Pliki:**
-- `monitor/services.py` — cała logika; 4 funkcje publiczne: `run_all_checks`, `run_single_rule`, `get_schema_tables`, `get_schema_columns`
-- `monitor/management/commands/run_scheduled.py` — konsument Cron
+- `monitor/services.py` — SQL, sterowniki, połączenia i orkiestracja; publiczne entrypointy zachowują dotychczasowe kontrakty
+- `monitor/domain/check_evaluation.py` — czyste predykaty progów i false-like wyników custom SQL; bez I/O
+- `monitor/management/commands/run_scheduled.py` — globalny konsument Cron; wybiera należne reguły i wywołuje `run_single_rule(rule)`
 
 **Pułapka:** commit `a9bb540` usunął env fallback `MONITORED_DATABASE_URL` (env→connections UI-only); follow-up fix 719289c naprawił zepsutą ścieżkę wywołania. Fallback był load-bearing w dispatcher path.
 
@@ -191,23 +198,30 @@ Lista dla osoby wchodzącej w projekt lub wracającej po przerwie. Kolejność: 
 
 1. **`context/foundation/prd.md`** — po co to wszystko istnieje; definicja możliwości produktowych i success metrics. Czytaj przed kodem.
 
-2. **`monitor/models.py`** — 4 modele (Rule, Connection, CheckRun, RuleResult); centrum obciążeniowe (Ca=4). Schemat danych to mapa projektu. Zwróć uwagę na `Connection._database_url` (`db_column='database_url'`) i mechanizm szyfrowania Fernet.
+2. **`monitor/models.py`** — obejmuje reguły, połączenia, przebiegi, wyniki oraz ustawienia/integracje użytkownika. To wspólny fundament danych; szczegóły i ograniczenia poświadczeń należy sprawdzić w modelu i konfiguracji.
 
-3. **`monitor/services.py`** — jedyna logika domenowa: `run_all_checks`, `run_single_rule`, `get_schema_tables`, `get_schema_columns`. To strefa ryzyka C2; przed zmianą przeczytaj commit 719289c i a9bb540 w historii.
+3. **`monitor/services.py`** — warstwa SQL, połączeń i orkiestracji sprawdzeń; to strefa ryzyka C2. Przeczytaj też `monitor/domain/check_evaluation.py`, gdzie znajdują się czyste decyzje progowe, oraz rozróżnij uruchomienie użytkownika od globalnego `run_scheduled`.
 
 4. **`monitor/views.py`** — monolityczny plik wejściowy; wszystkie widoki HTTP dla C1–C7. Rozumiej go jako warstwę integracyjną, nie jako domenę. Logika siedzi w services.py.
 
 5. **`AGENTS.md`** — twarde reguły projektu (szyfrowanie URL, zasady auth). Obowiązkowe przed jakąkolwiek zmianą w C3 lub C7.
 
-6. **`context/foundation/tech-stack.md`** — deployment na Render, Django 6.1.1 (pre-release), psycopg2-binary, brak `cryptography` w requirements.txt. Kontekst środowiskowy.
+6. **`context/foundation/tech-stack.md`** — Python 3.12, Django 6, `uv`, GitHub Actions i Render; szczegóły wdrożenia są w `render.yaml`.
 
 7. **`monitor/management/commands/run_scheduled.py`** — punkt wejścia Cron; pokazuje jak C2 jest wywoływane poza HTTP. Krótki plik, duże znaczenie dla zrozumienia blast radius C2.
 
-8. **`monitor/tests.py`** — 973 linie; mapa pokrycia. Sprawdź: brak standalone test class dla C6 (rule_history), tylko AuthRedirectTest dla C7, brak mocka psycopg2 dla C2/C4 (testy wymagają live connection lub env var).
+8. **`monitor/tests.py`** — aktualna mapa pokrycia: m.in. `CheckVolumeFreshnessTest`, `CheckCustomSQLTest`, `RunScheduledCommandTest`, testy izolacji użytkowników i `RuleEvaluationDomainTest`. Standardowa suite działa na SQLite z mockami połączeń monitorowanych.
 
 ---
 
 ## Ograniczenia
+
+### Aktualizacja S-32 (2026-11-24)
+
+- To jest ukierunkowana aktualizacja granicy check-evaluation, nie pełny Wide Scan. Historyczne pliki `1-history`, `2-discussion` i `4-people` oraz metryki buzz nadal opisują skan z końca października 2026; nie zostały przeliczone.
+- Bieżący odczyt kodu potwierdził krawędź `monitor/services.py` → `monitor/domain/check_evaluation.py`. SQL, połączenia, zapis wyników i powiadomienia pozostały w `monitor/services.py`; dowód: `evidence/3-structure.md` (targeted S-32 update).
+- `working_tree_base` wskazuje bazę roboczą, nie commit implementacji. Zmiany S-32 są niezacommitowane, więc nowe ścieżki zweryfikowano w working tree; sprawdzenie ich obecności w `HEAD` i finalny commit SHA pozostają pending.
+- Zmiana nie przelicza pierwotnych sygnałów C2/P2 ani nie potwierdza statusu GitHub CI.
 
 ### Okno i źródła
 
@@ -217,7 +231,7 @@ Lista dla osoby wchodzącej w projekt lub wracającej po przerwie. Kolejność: 
 
 ### Pokrycie grafu
 
-- Metodologia: ręczny odczyt importów (fallback level 4); brak narzędzi automatycznych (pydeps, pyreverse nie zainstalowane). Pewność: niska-średnia.
+- Metodologia historycznego graphu: ręczny odczyt importów (fallback level 4); brak narzędzi automatycznych (pydeps, pyreverse nie zainstalowane). Pewność: niska-średnia. Krawędź S-32 została sprawdzona osobno w bieżącym working tree.
 - Dynamiczne importy w `models.py` (`cryptography.fernet` w try/except przy ładowaniu modułu) — nie są intra-project edges, nie wpływają na graf.
 - Krawędzie type-only: Python w tym projekcie nie używa `import type` — nie dotyczy.
 - Cykli: brak (DAG zweryfikowany manualnie).

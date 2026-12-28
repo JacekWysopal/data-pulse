@@ -54,7 +54,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'data_pulse.wsgi.application'
 
-# Baza aplikacji (reguÅ‚y + historia wynikÃ³w) â€” Supabase na produkcji, SQLite lokalnie
+# Baza aplikacji (reguły + historia wyników) — Neon na produkcji, SQLite lokalnie
 _db_url = env('DATABASE_URL', default=None)
 if _db_url:
     DATABASES = {

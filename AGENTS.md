@@ -1,11 +1,11 @@
 # Repository Guidelines
 
-DataPulse is a Django 6 web app (Python 3.12, uv) that monitors PostgreSQL table freshness and row counts. Rules and check history are stored in a PostgreSQL database (Supabase on production, SQLite locally). Checks run against a separate, externally-provided PostgreSQL instance configured via `.env`.
+DataPulse is a Django 6 web app (Python 3.12, uv) that monitors PostgreSQL table freshness and row counts. Rules and check history are stored in a PostgreSQL database (Neon on production, SQLite locally). Checks run against a separate, externally-provided PostgreSQL instance configured via `.env`.
 
 ## Hard Rules
 
 - **Never log or display `MONITORED_DATABASE_URL`** — the connection string to the monitored PostgreSQL must not appear in HTTP responses, log output, Django error pages, or template context. Read it only via `settings.MONITORED_DATABASE_URL`.
-- **Never log or display `DATABASE_URL`** — the Supabase connection string is equally sensitive. Never expose it in UI or logs.
+- **Never log or display `DATABASE_URL`** — the Neon connection string is equally sensitive. Never expose it in UI or logs.
 - **Never write raw SQL with f-strings in views or forms** — SQL with user input lives exclusively in `monitor/services.py`, where table/column identifiers come from the `Rule` model (saved by the admin, not HTTP input). If adding a new query, follow the pattern in `@monitor/services.py`.
 - **`context/` is read-only for application code** — files under `context/foundation/` and `context/changes/` are workflow artifacts, not application config. Never read or import them from Django code.
 - **Never edit a migration that has already been applied** — consequences are irreversible (corrupt migration state).
@@ -31,13 +31,13 @@ data-pulse/
 
 ```
 DataPulse app
-    ├── DATABASE_URL          → app database (Supabase on prod, SQLite locally)
+    ├── DATABASE_URL          → app database (Neon on prod, SQLite locally)
     │                           stores: Rule, CheckRun, RuleResult
     └── MONITORED_DATABASE_URL → user's PostgreSQL (external, any provider)
                                  queried read-only by monitor/services.py
 ```
 
-`settings.py` falls back to SQLite when `DATABASE_URL` is empty — safe for local development without Supabase credentials.
+`settings.py` falls back to SQLite when `DATABASE_URL` is empty — safe for local development without Neon credentials.
 
 ## Commands
 

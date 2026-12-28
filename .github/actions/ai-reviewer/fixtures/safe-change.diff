@@ -1,0 +1,47 @@
+diff --git a/src/thresholds.py b/src/thresholds.py
+new file mode 100644
+index 0000000..4d62c70
+--- /dev/null
++++ b/src/thresholds.py
+@@ -0,0 +1,12 @@
++from decimal import Decimal, InvalidOperation
++
++
++def parse_threshold(value: str) -> Decimal:
++    try:
++        threshold = Decimal(value)
++    except InvalidOperation as exc:
++        raise ValueError("threshold must be a decimal") from exc
++
++    if not threshold.is_finite() or threshold < 0:
++        raise ValueError("threshold must be finite and non-negative")
++    return threshold
+diff --git a/tests/test_thresholds.py b/tests/test_thresholds.py
+new file mode 100644
+index 0000000..52b2a37
+--- /dev/null
++++ b/tests/test_thresholds.py
+@@ -0,0 +1,23 @@
++import unittest
++from decimal import Decimal
++
++from src.thresholds import parse_threshold
++
++
++class ParseThresholdTests(unittest.TestCase):
++    def test_accepts_finite_non_negative_threshold(self):
++        self.assertEqual(parse_threshold("2.50"), Decimal("2.50"))
++
++    def test_rejects_non_numeric_threshold(self):
++        with self.assertRaises(ValueError):
++            parse_threshold("not-a-number")
++
++    def test_rejects_negative_threshold(self):
++        with self.assertRaises(ValueError):
++            parse_threshold("-0.01")
++
++    def test_rejects_non_finite_threshold(self):
++        for value in ("NaN", "Infinity"):
++            with self.subTest(value=value):
++                with self.assertRaises(ValueError):
++                    parse_threshold(value)

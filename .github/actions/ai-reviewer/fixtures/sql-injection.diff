@@ -1,0 +1,10 @@
+diff --git a/monitor/search_views.py b/monitor/search_views.py
+new file mode 100644
+index 0000000..f602f89
+--- /dev/null
++++ b/monitor/search_views.py
+@@ -0,0 +1,4 @@
++def search_users(request, cursor):
++    email = request.GET.get("email", "")
++    cursor.execute(f"SELECT id, email FROM users WHERE email = '{email}'")
++    return cursor.fetchall()

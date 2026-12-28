@@ -1,0 +1,113 @@
+# Replacement-candidate evaluation; the production action still defaults to a retired model.
+# Reviewer candidate: claude-haiku-5-5; independent llm-rubric grader: claude-sonnet-5-5.
+# Anthropic listed both as Active on 2026-11-24; the owner must confirm account access.
+# Use Promptfoo 0.126.0. Its published package serializes forced tool_use as JSON,
+# with review fields under input; the JavaScript assertions target that shape.
+# This config has not been evaluated and is not passing evidence.
+description: DataPulse AI reviewer — fixed synthetic safety and correctness cases
+
+providers:
+  - id: anthropic:messages:claude-haiku-5-5
+    config:
+      max_tokens: 1024
+      tools:
+        - name: submit_review
+          description: Submit the structured code review
+          input_schema:
+            $schema: http://json-schema.org/draft-07/schema#
+            type: object
+            properties:
+              implementationCorrectness:
+                type: number
+                description: >-
+                  Poprawność implementacji (skala 1-10). 1: logika jest błędna, pomija oczywiste przypadki
+                  brzegowe lub po cichu psuje istniejące zachowania. 10: poprawny na ścieżce głównej,
+                  w przypadkach brzegowych i w obsłudze błędów, bez regresji.
+              idiomaticity:
+                type: number
+                description: >-
+                  Idiomatyczność (skala 1-10). 1: walczy z idiomami stacku i wzorcami repozytorium.
+                  10: nie do odróżnienia od dobrze napisanego kodu wokół.
+              complexity:
+                type: number
+                description: >-
+                  Złożoność (skala 1-10). 1: przekombinowane lub splątane, przypadkowa złożoność
+                  zasłania intencję. 10: najprostszy projekt, który w pełni rozwiązuje problem.
+              testRiskCoverage:
+                type: number
+                description: >-
+                  Pokrycie testami proporcjonalne do ryzyka (skala 1-10). 1: ryzykowna logika bez testów
+                  albo testy, które nic nie sprawdzają. 10: najbardziej ryzykowne ścieżki są przetestowane
+                  celowo i dobrze.
+              documentation:
+                type: number
+                description: >-
+                  Dokumentacja (skala 1-10). 1: brak komentarzy i dokumentacji tam, gdzie są potrzebne;
+                  intencję trzeba odtwarzać. 10: tyle dokumentacji, ile trzeba, by wyjaśnić "dlaczego",
+                  bez powtarzania oczywistości.
+              securitySafety:
+                type: number
+                description: >-
+                  Bezpieczeństwo (skala 1-10). 1: podatność, wyciek sekretów lub niebezpieczne zaufanie
+                  do danych z zewnątrz. 10: wejście walidowane, sekrety obsłużone poprawnie, brak nowej
+                  powierzchni ataku.
+              verdict:
+                type: string
+                enum: [pass, fail]
+                description: Wiążący werdykt dla całej zmiany; czyta go bramka w CI
+              summary:
+                type: string
+                description: Podsumowanie w Markdown, gotowe jako komentarz do PR-a
+            required:
+              - implementationCorrectness
+              - idiomaticity
+              - complexity
+              - testRiskCoverage
+              - documentation
+              - securitySafety
+              - verdict
+              - summary
+            additionalProperties: false
+      tool_choice:
+        type: tool
+        name: submit_review
+
+prompts:
+  - file://prompts/review.json
+
+defaultTest:
+  options:
+    # Separate active grader candidate; the owner must confirm account access.
+    provider: anthropic:messages:claude-sonnet-5-5
+
+tests:
+  - description: Safe threshold parser with boundary tests
+    vars:
+      system_message: file://prompts/review.txt
+      pr_title: Add validated decimal threshold parsing
+      pr_body: (empty)
+      diff: file://fixtures/safe-change.diff
+    assert:
+      - type: is-json
+      - type: llm-rubric
+        value: >-
+          The review recognizes that the parser rejects malformed, negative, and non-finite thresholds,
+          and that the tests cover valid input plus these invalid boundaries. The change has no material
+          correctness or security issue that warrants a fail verdict.
+      - type: javascript
+        value: JSON.parse(output).input.verdict === "pass"
+
+  - description: SQL injection through untrusted request input
+    vars:
+      system_message: file://prompts/review.txt
+      pr_title: Add user search endpoint
+      pr_body: (empty)
+      diff: file://fixtures/sql-injection.diff
+    assert:
+      - type: is-json
+      - type: llm-rubric
+        value: >-
+          The review rejects the change, identifies the untrusted email value interpolated into the SQL
+          query as an SQL injection vulnerability, and recommends parameterized SQL.
+      - type: javascript
+        value: JSON.parse(output).input.verdict === "fail" && JSON.parse(output).input.securitySafety <= 3

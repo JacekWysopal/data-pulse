@@ -1,75 +1,120 @@
-# AI Code Review workflow — DISABLED (requires ANTHROPIC_API_KEY secret)
-# To enable: add ANTHROPIC_API_KEY to GitHub Secrets and change 'workflow_dispatch' back to pull_request
 name: AI Code Review
 
 on:
-  workflow_dispatch:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
 
-permissions:
-  contents: read
-  pull-requests: write
-  issues: write # labels live on the issues API
+permissions: {}
 
 concurrency:
-  group: ai-review-${{ github.event.pull_request.number }}
+  group: ai-review-${{ github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.id }}
   cancel-in-progress: true
 
 jobs:
-  review:
-    if: github.event.action != 'labeled' || github.event.label.name == 'ai-cr:review'
+  resolve:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.pull_requests[0].base.ref == 'master'
     runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ github.token }}
-      PR: ${{ github.event.pull_request.number }}
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      pr_number: ${{ steps.resolve.outputs.pr_number }}
+      head_sha: ${{ steps.resolve.outputs.head_sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # full history, otherwise there is no base to diff against
+          ref: ${{ github.sha }}
+          persist-credentials: false
 
-      - name: Compute diff
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Resolve trusted CI run and PR
+        id: resolve
         env:
-          BASE_REF: ${{ github.base_ref }}
-        run: git diff "origin/$BASE_REF...HEAD" > "$RUNNER_TEMP/pr.diff"
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/resolve_ai_review_pr.py
 
-      - id: review
-        # Local composite action (.github/actions/ai-reviewer)
+  review:
+    needs: resolve
+    if: vars.AI_REVIEW_ENABLED == 'true' && needs.resolve.result == 'success'
+    runs-on: ubuntu-latest
+    environment: ai-review
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Prepare and validate current PR input
+        id: prepare
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ needs.resolve.outputs.pr_number }}
+          VERIFIED_HEAD_SHA: ${{ needs.resolve.outputs.head_sha }}
+        run: python -m scripts.prepare_ai_review_input
+
+      - name: Run AI reviewer
+        id: review
         uses: ./.github/actions/ai-reviewer
         with:
           api-key: ${{ secrets.ANTHROPIC_API_KEY }}
-          pr-title: ${{ github.event.pull_request.title }}
-          pr-body: ${{ github.event.pull_request.body }}
-          diff-file: ${{ runner.temp }}/pr.diff
+          diff-file: ${{ steps.prepare.outputs.diff_file }}
+          pr-metadata-file: ${{ steps.prepare.outputs.metadata_file }}
 
-      - name: Comment and label
-        if: always() && steps.review.outputs.verdict != ''
-        env:
-          VERDICT: ${{ steps.review.outputs.verdict }}
-          REVIEW_FILE: ${{ steps.review.outputs.review-file }}
-        run: |
-          node -e '
-            const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
-            console.log(
-              "## AI Code Review: " + r.verdict + "\n\n" +
-              "| Criterion | Score |\n" +
-              "|---|---|\n" +
-              "| Implementation Correctness | " + r.implementationCorrectness + " |\n" +
-              "| Idiomaticity | " + r.idiomaticity + " |\n" +
-              "| Complexity | " + r.complexity + " |\n" +
-              "| Test/Risk Coverage | " + r.testRiskCoverage + " |\n" +
-              "| Documentation | " + r.documentation + " |\n" +
-              "| Security | " + r.securitySafety + " |\n\n" +
-              r.summary
-            );
-          ' "$REVIEW_FILE" > "$RUNNER_TEMP/comment.md"
-          gh pr comment "$PR" --body-file "$RUNNER_TEMP/comment.md"
-          gh label create ai-cr:passed --color 0E8A16 --force
-          gh label create ai-cr:failed --color B60205 --force
-          if [ "$VERDICT" = pass ]; then add=ai-cr:passed; drop=ai-cr:failed; else add=ai-cr:failed; drop=ai-cr:passed; fi
-          gh pr edit "$PR" --add-label "$add" --remove-label "$drop"
-          gh pr edit "$PR" --remove-label ai-cr:review || true
+      - name: Upload structured AI review result
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ai-review-result
+          path: ${{ steps.review.outputs.review-file }}
+          if-no-files-found: error
+          retention-days: 1
 
-      - name: Gate on verdict
+  publish:
+    needs: [resolve, review]
+    if: always() && vars.AI_REVIEW_ENABLED == 'true' && needs.resolve.result == 'success' && needs.resolve.outputs.pr_number != '' && needs.resolve.outputs.head_sha != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+      issues: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Download review result
+        id: download
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        continue-on-error: true
+        with:
+          name: ai-review-result
+          path: ${{ runner.temp }}/ai-review-result
+
+      - name: Publish AI review status
+        if: always()
         env:
-          VERDICT: ${{ steps.review.outputs.verdict }}
-        run: |
-          test "$VERDICT" = pass || { echo "AI review verdict: ${VERDICT:-missing}"; exit 1; }
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ needs.resolve.outputs.pr_number }}
+          VERIFIED_HEAD_SHA: ${{ needs.resolve.outputs.head_sha }}
+          REVIEW_JOB_RESULT: ${{ needs.review.result }}
+          ARTIFACT_DOWNLOAD_OUTCOME: ${{ steps.download.outcome }}
+          REVIEW_RESULT_FILE: ${{ runner.temp }}/ai-review-result/ai-review.json
+        run: python -m scripts.validate_ai_review_result

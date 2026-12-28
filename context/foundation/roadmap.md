@@ -482,3 +482,63 @@ Status: open
 | S-28 | Rule tags — filter and group | — | new |
 | S-29 | Clone rule — duplicate with one click | — | new |
 | S-30 | Rule wizard — 3-step form ⭐ | S-25,S-26,S-27,S-28 | new |
+
+---
+---
+milestone_seq: 8
+milestone_id: m-08-certification-readiness
+milestone_status: open
+main_goal: quality
+north_star: S-31
+top_blocker: github-pr-verification
+updated: 2026-11-24
+---
+
+## Milestone
+
+**M-08 — Certification readiness: 10xBuilder, 10xArchitect, 10xChampion**
+
+Status: in-progress
+Źródło: pakiet planowania przygotowany na potrzeby jednego kompletnego zgłoszenia certyfikacyjnego.
+
+Zakres: domknąć testy i dokumentację Buildera, wykonać małą zachowującą zachowanie zmianę granicy domenowej dla Architecta, oraz włączyć i ocenić AI code review dla Champion. Ustawienia GitHuba, sprawdzenie Rendera i samo wysłanie formularza pozostają ręcznymi bramkami.
+
+### At a glance — M-08
+
+| ID | Slice | Prereqs | Status |
+|---|---|---|---|
+| S-31 | Builder — test readiness, CI baseline i dokumentacja | — | in-progress |
+| S-32 | Architect — czysta granica ewaluacji reguł | S-31 | in-progress |
+| S-33 | Champion — AI review, evals i bramka PR | S-31 | in-progress |
+
+### S-31 — Builder test readiness
+
+**Wynik:** CI działa z katalogu głównego repozytorium; testy izolacji użytkowników pokrywają uruchomienie reguł; README, PRD, tech stack i plan testów opisują aktualną aplikację.
+
+**Change ID:** builder-test-readiness
+
+**Prerequisites:** —
+
+**Status:** in-progress
+
+### S-32 — Architect check-evaluation boundary
+
+**Wynik:** Czyste reguły ewaluacji wydzielone z warstwy zapytań w `monitor/services.py`, bez przenoszenia SQL ani otwierania połączeń poza ten plik; zachowanie zabezpieczone testami i opisane artefaktami domenowymi.
+
+**Change ID:** architect-check-engine
+
+**Prerequisites:** S-31
+
+**Status:** in-progress
+
+### S-33 — Champion AI review gate
+
+**Wynik:** Stałe przypadki Promptfoo oceniają recenzenta, workflow uruchamia się na PR, a strukturalny werdykt `fail` powoduje niezaliczenie wymaganego checka.
+
+**Change ID:** champion-review-gate
+
+**Prerequisites:** S-31
+
+**Status:** in-progress
+
+**Manual gate:** GitHub secret, branch protection, rzeczywisty PR i końcowe zgłoszenie opisano w `context/certification/manual-checklist.md`.

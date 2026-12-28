@@ -11,10 +11,15 @@ inputs:
     description: Anthropic API key
     required: true
   pr-title:
-    description: Pull request title
-    required: true
+    description: Legacy pull request title input (used when no metadata file is supplied)
+    required: false
+    default: ""
   pr-body:
-    description: Pull request description (optional; costs tokens)
+    description: Legacy pull request description input (used when no metadata file is supplied)
+    required: false
+    default: ""
+  pr-metadata-file:
+    description: Path to validated JSON metadata with title and body; preferred over legacy inputs
     required: false
     default: ""
   diff-file:
@@ -43,11 +48,12 @@ runs:
     - name: Run agent
       id: agent
       shell: bash
-      # Untrusted PR text goes through env, never interpolated into the script.
+      # Untrusted PR text stays in validated inputs/files, never shell source.
       env:
         ANTHROPIC_API_KEY: ${{ inputs.api-key }}
         PR_TITLE: ${{ inputs.pr-title }}
         PR_BODY: ${{ inputs.pr-body }}
+        PR_METADATA_FILE: ${{ inputs.pr-metadata-file }}
         DIFF_FILE: ${{ inputs.diff-file }}
         REVIEW_MODEL: ${{ inputs.model }}
       run: |

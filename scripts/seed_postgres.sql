@@ -1,6 +1,6 @@
 -- ============================================================
--- DataPulse — Demo seed for Supabase (public schema only)
--- Paste and run in Supabase SQL Editor
+-- DataPulse — Demo seed dla monitorowanej bazy PostgreSQL
+-- Uruchom w konsoli SQL wybranego providera PostgreSQL (np. Neon)
 -- ============================================================
 
 -- ── orders ──────────────────────────────────────────────────

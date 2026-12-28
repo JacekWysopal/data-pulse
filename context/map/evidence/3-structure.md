@@ -263,3 +263,14 @@ Isolation strategy for C2/C4: mock `psycopg2.connect` or use `unittest.mock.patc
 10. `read pyproject.toml` — declared dependencies (cross-check with requirements.txt)
 11. `read context/map/.work/capabilities.tsv` — capability-to-file mapping
 12. `read context/map/.work/scan-contract.md` — scan parameters
+
+## Targeted S-32 code-boundary update (2026-11-24)
+
+**Scope:** working-tree observation based on `819ba2738afb5688b8a695e355817cb4b72015a4`; S-32 changes are uncommitted. The historical Wide Scan graph/counts above are not recomputed by this targeted update.
+
+| From | To | Evidence | Classification |
+|---|---|---|---|
+| `monitor/services.py` | `monitor/domain/check_evaluation.py` | Services imports and calls `custom_sql_fails()` and `volume_rule_fails()` | Current runtime import/call edge |
+| `monitor/domain/check_evaluation.py` | Python standard library `decimal.Decimal` | Only non-built-in module import in the domain policy file | Standard-library dependency |
+
+Manual boundary verification found no Django, DB-driver, SQL, cursor, or connection references in `monitor/domain/`. Provider-specific SQL, connection handling, persistence, sampling, and notification orchestration remain in `monitor/services.py`. The original full dependency graph and activity/buzz metrics remain historical; this is not a fresh Wide Scan.

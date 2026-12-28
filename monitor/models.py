@@ -73,10 +73,29 @@ class Connection(models.Model):
         if not url:
             return ''
         try:
-            from urllib.parse import urlparse, urlunparse
-            p = urlparse(url)
-            masked = p._replace(password='***')
-            return urlunparse(masked)
+            from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
+            parsed = urlparse(url)
+            if not parsed.scheme:
+                # psycopg2 accepts keyword/value DSNs as well as URLs; hide unknown forms entirely.
+                return '***'
+            masked_netloc = parsed.netloc
+            userinfo, separator, host = parsed.netloc.rpartition('@')
+            if separator:
+                username, password_separator, _ = userinfo.partition(':')
+                if password_separator:
+                    masked_netloc = f'{username}:***@{host}'
+
+            query_params = parse_qsl(parsed.query, keep_blank_values=True)
+            masked_query_params = [
+                (key, '***' if key.casefold().endswith('password') else value)
+                for key, value in query_params
+            ]
+            if masked_netloc == parsed.netloc and masked_query_params == query_params:
+                return url
+            return urlunparse(parsed._replace(
+                netloc=masked_netloc,
+                query=urlencode(masked_query_params),
+            ))
         except Exception:
             return '***'
 
