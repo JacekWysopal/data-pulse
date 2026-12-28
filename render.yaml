@@ -28,6 +28,8 @@ services:
         sync: false
       - key: DEFAULT_FROM_EMAIL
         value: "DataPulse <no-reply@yourdomain.com>"
+      - key: FIELD_ENCRYPTION_KEY
+        sync: false
 
   - type: cron
     name: data-pulse-scheduler
