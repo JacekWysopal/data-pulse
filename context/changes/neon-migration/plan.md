@@ -153,14 +153,14 @@ Brak migracji danych (dump niedostępny); schemat Neon powstał z `migrate` i je
 
 #### Automated
 
-- [x] 1.1 `manage.py check` przechodzi z pustym `DATABASE_URL`
-- [x] 1.2 Testy Django `monitor` przechodzą
-- [x] 1.3 Brak odniesień do Supabase poza `context/`
-- [x] 1.4 `FIELD_ENCRYPTION_KEY` występuje 2 razy w `render.yaml`
+- [x] 1.1 `manage.py check` przechodzi z pustym `DATABASE_URL` — aacfceb
+- [x] 1.2 Testy Django `monitor` przechodzą — aacfceb
+- [x] 1.3 Brak odniesień do Supabase poza `context/` — aacfceb
+- [x] 1.4 `FIELD_ENCRYPTION_KEY` występuje 2 razy w `render.yaml` — aacfceb
 
 #### Manual
 
-- [x] 1.5 Diff bez sekretów — tylko placeholdery i `sync: false`
+- [x] 1.5 Diff bez sekretów — tylko placeholdery i `sync: false` — aacfceb
 
 ### Phase 2: Cutover bazy aplikacji na Renderze (operacyjny)
 
