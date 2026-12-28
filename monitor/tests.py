@@ -4648,3 +4648,46 @@ class RuleWizardUITest(TestCase):
         })
         self.assertRedirects(r, reverse('monitor:dashboard'))
         self.assertTrue(Rule.objects.filter(name='wiz_rule').exists())
+
+
+class SeedDemoCommandTest(TestCase):
+    """seed_demo must respect Rule.user ownership on a fresh multi-tenant DB."""
+
+    def _call_seed_demo(self, *args, **kwargs):
+        from io import StringIO
+        from django.core.management import call_command
+        out = StringIO()
+        call_command('seed_demo', *args, stdout=out, **kwargs)
+        return out.getvalue()
+
+    def test_skips_gracefully_when_no_user_exists(self):
+        output = self._call_seed_demo()
+        self.assertEqual(Rule.objects.count(), 0)
+        self.assertEqual(CheckRun.objects.count(), 0)
+        self.assertIn('superuser', output.lower())
+
+    def test_assigns_seeded_rules_to_first_superuser(self):
+        admin = User.objects.create_superuser('seed_admin', 'seed@example.com', 'pass')
+        self._call_seed_demo()
+        self.assertEqual(Rule.objects.count(), 12)
+        self.assertTrue(all(r.user_id == admin.pk for r in Rule.objects.all()))
+        self.assertEqual(CheckRun.objects.count(), 8)
+
+    def test_user_option_assigns_to_specific_user(self):
+        User.objects.create_superuser('seed_admin2', 'seed2@example.com', 'pass')
+        owner = User.objects.create_user('seed_owner', password='pass')
+        self._call_seed_demo('--user', 'seed_owner')
+        self.assertEqual(Rule.objects.count(), 12)
+        self.assertTrue(all(r.user_id == owner.pk for r in Rule.objects.all()))
+
+    def test_unknown_user_option_errors(self):
+        from django.core.management import CommandError
+        with self.assertRaises(CommandError):
+            self._call_seed_demo('--user', 'nobody_here')
+
+    def test_idempotent_for_owner(self):
+        admin = User.objects.create_superuser('seed_admin3', 'seed3@example.com', 'pass')
+        self._call_seed_demo()
+        self._call_seed_demo()
+        self.assertEqual(Rule.objects.filter(user=admin).count(), 12)
+        self.assertEqual(CheckRun.objects.count(), 8)
