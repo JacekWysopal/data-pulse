@@ -19,7 +19,7 @@ Promptfoo evaluates the existing reviewer prompt against fixed safe and unsafe s
 Three jobs keep capabilities separate:
 
 1. `resolve` uses read-only permissions, emits the verified PR number/head SHA, and runs even while `AI_REVIEW_ENABLED` is unset so the owner can inspect real hosted metadata without a secret.
-2. `review` runs only when enabled, uses trusted workflow-run code and the `ai-review` Environment, fetches and validates the diff into a file, and passes the Anthropic key only to the composite-action step. It has no GitHub write permission.
+2. `review` runs only when enabled, uses trusted workflow-run code and the `ai-review` Environment, fetches and validates the diff into a file, and passes the provider key only to the composite-action step. It has no GitHub write permission.
 3. `publish` has GitHub write permissions but no Anthropic key. With job-level `if: always()`, failure-tolerant result-artifact download (`continue-on-error: true`), and a step-level `if: always()` status publisher, it maps a valid verdict to `AI Code Review`; a failed review job or missing/invalid result sets `failure` on the verified current PR head. If the PR head advanced, it does not publish a stale status.
 
 The Environment deployment allowlist must match the actual trusted `workflow_run` ref (normally the repository default branch); it is not automatically `master`. The owner must verify this ref and the associated-PR API fields on a real no-secret run before adding the key.
@@ -45,7 +45,7 @@ The Environment deployment allowlist must match the actual trusted `workflow_run
 
 The existing CI workflow is the unprivileged PR stage. A separate trusted `workflow_run` workflow gets its code from the default-branch commit (`github.sha`), never the PR SHA. `resolve` queries `GET /repos/{owner}/{repo}/actions/runs/{run_id}`, checks the exact `.github/workflows/ci.yml` workflow ID and one associated PR, then verifies the current PR record, base `master`, state `open`, same-repository head/base, and matching PR head SHA. It outputs only verified PR identifiers and a sanitized summary; it does not fetch a diff or create an input artifact.
 
-When enabled, `review` re-fetches the current PR, fetches the diff through the API into a bounded file, rejects known secret-bearing paths and high-confidence credential/connection-string patterns in the diff and metadata, then invokes the existing action. The owner must confirm the repository's PR content is approved for the configured Anthropic service. Only the structured review result is uploaded between jobs. In `publish`, result-artifact download uses `continue-on-error: true`; the following status-publish step uses step-level `if: always()` and inspects the download outcome, artifact presence, review-job result, and schema. This ensures a missing artifact does not skip the failure status. Its status mapping is structural: `pass` → `success`, `fail` or processing failure → `failure`; a stale head receives no status. All third-party actions are pinned to full SHAs.
+When enabled, `review` re-fetches the current PR, fetches the diff through the API into a bounded file, rejects known secret-bearing paths and high-confidence credential/connection-string patterns in the diff and metadata, then invokes the existing action. The owner must confirm the repository's PR content is approved for the configured model provider (Alibaba Cloud Model Studio Token Plan). Only the structured review result is uploaded between jobs. In `publish`, result-artifact download uses `continue-on-error: true`; the following status-publish step uses step-level `if: always()` and inspects the download outcome, artifact presence, review-job result, and schema. This ensures a missing artifact does not skip the failure status. Its status mapping is structural: `pass` → `success`, `fail` or processing failure → `failure`; a stale head receives no status. All third-party actions are pinned to full SHAs.
 
 ## Security Design
 
@@ -64,17 +64,17 @@ When enabled, `review` re-fetches the current PR, fetches the diff through the A
 | 1. Promptfoo candidate evaluation | Fixed candidate evaluation across synthetic diffs before a production model switch | Candidate account access or nondeterministic rubric results |
 | 2. Shared prompt and secure PR gate | Trusted review jobs, result validation, required commit status, and fail-closed publishing | Provenance confusion or a workflow accidentally receiving both secret and write access |
 
-**Prerequisites:** S-31 CI baseline; owner access to an Anthropic key for evaluation/live PR.
+**Prerequisites:** S-31 CI baseline; owner access to an active Alibaba Cloud Model Studio Token Plan key for evaluation/live PR.
 **Estimated effort:** ~1–2 focused sessions plus manual GitHub configuration and live verification.
 
 ## Open Risks & Assumptions
 
-- The production model `claude-3-5-haiku-20241022` is retired. The evaluation config uses `claude-haiku-5-5` as reviewer and `claude-sonnet-5-5` as rubric grader; owner account access and evaluation are pending. Do not switch the production action before the fixed suite passes.
-- Promptfoo is pinned to `0.126.0`; its published package serializes forced `tool_use` as JSON with review fields under `.input`. Keep the assertion aligned if changing the version.
+- **Provider update (2026-12-29):** the owner approved Alibaba Cloud Model Studio Token Plan instead of Anthropic. The fixed Promptfoo suite passed 2/2 with reviewer `qwen3.8-flash` and independent grader `deepseek-v4-pro` (`eval-v8G-2026-12-29T11:55:17`); runtime action now loads `prompts/review.txt` and uses the same evaluated model/endpoint with forced `submit_review` tool use.
+- Promptfoo is pinned to `0.126.0`. Its `openai:chat` provider serializes the forced function call as an array with the review JSON in `[0].function.arguments`; keep the assertions aligned if changing the version or provider.
 - The repository default branch and the actual `workflow_run` ref have not been confirmed from GitHub. The owner must verify a real no-secret same-repository PR run, its workflow ID and `pull_requests` association, and the current PR head/base fields before configuring the Environment secret. Restrict the Environment to that observed trusted ref, not automatically `master`.
 - GitHub-hosted event/API behavior, Environment branch filtering, emitted status context, and branch-protection selection require owner verification; local mocks are not proof of hosted behavior.
 - The deployed legacy workflow's `workflow_dispatch` trigger remains active in GitHub until it is disabled or replaced on the default branch. The owner must not dispatch it from an untrusted ref; `AI_REVIEW_ENABLED` does not guard it.
-- Fork PRs remain manual. Never use `pull_request_target` or execute PR code in a job that has the Anthropic key or GitHub write permissions.
+- Fork PRs remain manual. Never use `pull_request_target` or execute PR code in a job that has the provider key or GitHub write permissions.
 
 ## Success Criteria (Summary)
 

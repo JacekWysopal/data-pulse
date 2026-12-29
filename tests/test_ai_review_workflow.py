@@ -979,7 +979,7 @@ class WorkflowContractTests(unittest.TestCase):
         )
         for name in ("resolve", "review", "publish"):
             block = self.job_block(name)
-            self.assertEqual("secrets.ANTHROPIC_API_KEY" in "\n".join(block), name == "review")
+            self.assertEqual("secrets.ALIBABA_TOKEN_PLAN_API_KEY" in "\n".join(block), name == "review")
             self.assertIn("ref: ${{ github.sha }}", "\n".join(block))
         checkout_refs = [
             line.strip().split(":", 1)[1].strip()
@@ -1035,6 +1035,20 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("PR_METADATA_FILE:", self.action_text)
         self.assertIn("pr-metadata-file:", self.workflow_text)
         self.assertIn("python -m scripts.prepare_ai_review_input", self.workflow_text)
+
+    def test_composite_action_uses_evaluated_alibaba_provider_defaults(self):
+        combined = self.action_text + "\n" + self.workflow_text
+        self.assertIn("ALIBABA_TOKEN_PLAN_API_KEY", self.action_text)
+        self.assertIn("ALIBABA_TOKEN_PLAN_API_KEY", self.workflow_text)
+        self.assertIn(
+            "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+            self.action_text,
+        )
+        self.assertIn("qwen3.8-flash", self.action_text)
+        self.assertNotIn("ANTHROPIC_API_KEY", combined)
+        review_js = (self.repository_root / ".github/actions/ai-reviewer/dist/review.js").read_text(encoding="utf-8")
+        self.assertIn('"prompts", "review.txt"', review_js)
+        self.assertIn("qwen3.8-flash", review_js)
 
 
 if __name__ == "__main__":

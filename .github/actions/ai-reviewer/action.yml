@@ -1,14 +1,12 @@
 # AI Reviewer composite action — adapted from m5l3-action.yml.template
-# Changes from template:
-#   - input api-key description: "Anthropic API key" (was: LLM provider API key)
-#   - model default: claude-3-5-haiku-20241022 (was: z-ai/glm-5.3)
-#   - env var: ANTHROPIC_API_KEY (was: LLM_PROVIDER_API_KEY)
+# Provider: Alibaba Cloud Model Studio Token Plan (OpenAI-compatible endpoint).
+# Evaluated reviewer model: qwen3.8-flash (Promptfoo 0.126.0 fixed suite).
 name: AI Reviewer
 description: Run the team's code review agent on a pull request diff
 
 inputs:
   api-key:
-    description: Anthropic API key
+    description: Alibaba Cloud Model Studio Token Plan API key
     required: true
   pr-title:
     description: Legacy pull request title input (used when no metadata file is supplied)
@@ -28,7 +26,11 @@ inputs:
   model:
     description: Model id passed to the reviewer
     required: false
-    default: claude-3-5-haiku-20241022
+    default: qwen3.8-flash
+  base-url:
+    description: OpenAI-compatible API base URL
+    required: false
+    default: https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
 
 outputs:
   verdict:
@@ -50,7 +52,8 @@ runs:
       shell: bash
       # Untrusted PR text stays in validated inputs/files, never shell source.
       env:
-        ANTHROPIC_API_KEY: ${{ inputs.api-key }}
+        ALIBABA_TOKEN_PLAN_API_KEY: ${{ inputs.api-key }}
+        REVIEW_API_BASE_URL: ${{ inputs.base-url }}
         PR_TITLE: ${{ inputs.pr-title }}
         PR_BODY: ${{ inputs.pr-body }}
         PR_METADATA_FILE: ${{ inputs.pr-metadata-file }}

@@ -23,10 +23,10 @@
 ## Etap 3 — 10xChampion (S-33)
 - [x] **[KOD]** Naprawić resolver (`associated base is not in the repository`) + test odtwarzający rzeczywisty payload GitHuba.
 - [x] **[TY/KOD]** Testowy PR na `master` z wyłączoną bramką — resolve przechodzi: run `52509803856` (`resolve` success, `review`/`publish` skipped, `AI_REVIEW_ENABLED` nieustawione).
-- [ ] **[TY]** Potwierdzić dostęp do modeli `claude-haiku-5-5` i `claude-sonnet-5-5`.
-- [ ] **[TY]** Uruchomić Promptfoo 0.126.0 eval z kluczem przez bezpieczny mechanizm; zapisać wynik bez klucza.
-- [ ] **[KOD]** Po eval podpiąć oceniony prompt z `prompts/review.json` i model do runtime action; `node --check`, testy.
-- [ ] **[TY]** GitHub Environment `ai-review` (allowlist ref + sekret `ANTHROPIC_API_KEY`).
+- [x] **[TY/KOD]** Potwierdzony dostęp do modeli Alibaba Cloud Model Studio Token Plan: recenzent `qwen3.8-flash`, sędzia `deepseek-v4-pro` (portal kursu pozwala na innego providera).
+- [x] **[TY/KOD]** Promptfoo 0.126.0 eval (Alibaba Token Plan, klucz tylko w zmiennej środowiskowej): 2/2 passed, `eval-v8G-2026-12-29T11:55:17`; runtime action end-to-end: safe → pass, SQL injection → fail.
+- [x] **[KOD]** Po eval podpięty oceniony prompt `prompts/review.txt` i model `qwen3.8-flash` (OpenAI-compatible Token Plan, wymuszone `submit_review`, `enable_thinking: false`); `node --check`, 8 testów Node, 82 testy workflow OK.
+- [ ] **[TY]** GitHub Environment `ai-review`: allowlist zaufanego refu (`master`) + sekret `ALIBABA_TOKEN_PLAN_API_KEY` (aktywny klucz z konsoli Token Plan).
 - [ ] **[TY]** Ustawić repo variable `AI_REVIEW_ENABLED=true` po eval i resolverze.
 - [ ] **[TY]** Pozytywny PR: komentarz, label `ai-cr:passed`, zielony check.
 - [ ] **[TY]** Negatywny PR: `fail`, czerwony check, label `ai-cr:failed`, nie mergować.
@@ -55,3 +55,4 @@
 - 2026-12-29: PR #3 CI zielone (`52496192818`); AI Code Review resolve failował na starym skrypcie z `master`. PR #3 zmergowany (`377d5f0`), deploy success (`52498469778`).
 - 2026-12-29: Etap 5 — zaktualizowane statusy changes/roadmapy; PR #4 (`fb447d2`) — live resolver verified: run `52509803856` resolve success, review/publish skipped.
 - 2026-12-29: wykryty i naprawiony race w `review.yml`: push-triggered workflow_run anulował PR review (concurrency group bez typu eventu).
+- 2026-12-29: provider AI review zmieniony na Alibaba Cloud Model Studio Token Plan; Promptfoo 0.126.0 eval 2/2 (`qwen3.8-flash` + `deepseek-v4-pro`, `eval-v8G-2026-12-29T11:55:17`); runtime action używa `prompts/review.txt`, modelu `qwen3.8-flash` i `enable_thinking: false`; testy Node/workflow OK.

@@ -34,7 +34,8 @@ function runReviewer(directory, responseSource, metadataFile = "") {
 
   const env = {
     PATH: process.env.PATH || "",
-    ANTHROPIC_API_KEY: "test-only-api-key",
+    ALIBABA_TOKEN_PLAN_API_KEY: "test-only-api-key",
+    REVIEW_API_BASE_URL: "https://example.invalid/v1",
     REVIEW_MODEL: "test-only-model",
     DIFF_FILE: diffPath,
     PR_TITLE: "Legacy title",
@@ -72,13 +73,21 @@ test("reviewer sends metadata-file title and body instead of legacy environment 
     const metadataFile = path.join(directory, "pr-metadata.json");
     fs.writeFileSync(metadataFile, JSON.stringify({ title: "Trusted title", body: "Trusted body" }));
     const providerResponse =
-      '({ ok: true, status: 200, json: async () => ({ content: [{ type: "tool_use", input: { verdict: "pass" } }] }) })';
+      '({ ok: true, status: 200, json: async () => ({ choices: [{ message: { tool_calls: [{ type: "function", function: { name: "submit_review", arguments: JSON.stringify({ verdict: "pass" }) } }] } }] }) })';
 
     const { processResult, requestPath } = runReviewer(directory, providerResponse, metadataFile);
 
     assert.equal(processResult.status, 0);
     const request = JSON.parse(fs.readFileSync(requestPath, "utf8"));
-    const userMessage = request.messages[0].content;
+    const systemMessage = request.messages.find((message) => message.role === "system");
+    const userMessage = request.messages.find((message) => message.role === "user").content;
+    assert.equal(
+      systemMessage.content,
+      fs.readFileSync(path.resolve(__dirname, "../.github/actions/ai-reviewer/prompts/review.txt"), "utf8"),
+    );
+    assert.equal(request.model, "test-only-model");
+    assert.equal(request.enable_thinking, false);
+    assert.equal(request.tool_choice.function.name, "submit_review");
     assert.ok(userMessage.startsWith("PR Title: Trusted title\n\nPR Description:\nTrusted body"));
     assert.doesNotMatch(userMessage, /Legacy title|Legacy body/);
   });
@@ -145,11 +154,11 @@ test("reviewer does not echo malformed provider response content", () => {
     const responseContent = "synthetic-model-response-content-123456";
     const { processResult } = runReviewer(
       directory,
-      `({ ok: true, status: 200, json: async () => ({ content: [{ type: "text", text: ${JSON.stringify(responseContent)} }] }) })`,
+      `({ ok: true, status: 200, json: async () => ({ choices: [{ message: { role: "assistant", content: ${JSON.stringify(responseContent)} } }] }) })`,
     );
 
     assert.equal(processResult.status, 1);
-    assert.match(processResult.stderr, /Expected a tool_use block/);
+    assert.match(processResult.stderr, /Expected a submit_review tool call/);
     assert.doesNotMatch(processResult.stderr, new RegExp(responseContent));
   });
 });

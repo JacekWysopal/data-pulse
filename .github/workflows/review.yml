@@ -68,7 +68,7 @@ jobs:
         id: review
         uses: ./.github/actions/ai-reviewer
         with:
-          api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          api-key: ${{ secrets.ALIBABA_TOKEN_PLAN_API_KEY }}
           diff-file: ${{ steps.prepare.outputs.diff_file }}
           pr-metadata-file: ${{ steps.prepare.outputs.metadata_file }}
 

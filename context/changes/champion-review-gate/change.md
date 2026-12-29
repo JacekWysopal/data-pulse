@@ -3,7 +3,7 @@ change_id: champion-review-gate
 title: Enable and evaluate AI review as a PR merge gate
 status: implementing
 created: 2026-11-24
-updated: 2026-12-28
+updated: 2026-12-29
 archived_at: null
 ---
 
