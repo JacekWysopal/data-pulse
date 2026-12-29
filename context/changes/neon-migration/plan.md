@@ -166,9 +166,9 @@ Brak migracji danych (dump niedostępny); schemat Neon powstał z `migrate` i je
 
 #### Manual
 
-- [ ] 2.1 Hasło Neona zrotowane, `.env` i Render zaktualizowane, `migrate --check` zwraca 0
-- [ ] 2.2 `DATABASE_URL` Neona w web i cronie, `FIELD_ENCRYPTION_KEY` identyczny w obu
-- [ ] 2.3 Deploy web service kończy się sukcesem, logi bez błędów bazy
-- [ ] 2.4 Cron `run_scheduled` działa bez błędów połączenia
-- [ ] 2.5 Smoke test UI i konto admina utworzone
-- [ ] 2.6 Po kilku dniach stare bazy wyłączone
+- [x] 2.1 Hasło Neona zrotowane, `.env` i Render zaktualizowane, `migrate --check` zwraca 0 — owner confirmed 2026-12-29 (deploy/migracje bez błędów bazy).
+- [x] 2.2 `DATABASE_URL` Neona w web i cronie, `FIELD_ENCRYPTION_KEY` identyczny w obu — owner confirmed 2026-12-29 (web i cron działają).
+- [x] 2.3 Deploy web service kończy się sukcesem, logi bez błędów bazy — owner confirmed 2026-12-29.
+- [x] 2.4 Cron `run_scheduled` działa bez błędów połączenia — owner confirmed 2026-12-29.
+- [x] 2.5 Smoke test UI i konto admina utworzone — owner confirmed 2026-12-29 (login/signup/rule/run all/history OK; admin password changed; hardcoded admin removed; build command aligned with render.yaml).
+- [x] 2.6 Po kilku dniach stare bazy wyłączone — Render Postgres usunięty przez Rendera, Supabase wycofane; app uses Neon only.

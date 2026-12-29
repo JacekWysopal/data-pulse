@@ -3,11 +3,11 @@
 > Status na bieżąco. `[x]` = zrobione, `[ ]` = do zrobienia. `[KOD]` = agent, `[TY]` = właściciel (dostęp do GitHuba/Rendera/Neon/konta kursu).
 
 ## Etap 0 — Domykanie migracji Neon
-- [ ] **[TY]** Smoke test live na Renderze: `/login/`, `/signup/`, dodanie reguły, „Run all”, historia.
-- [ ] **[TY]** Sprawdzić logi crona `data-pulse-scheduler` (`run_scheduled`) bez błędów bazy.
-- [ ] **[TY]** Zmienić hasło admina (widoczne w logu builda) i usunąć hardcoded tworzenie admina z build commanda Rendera.
-- [ ] **[KOD/TY]** Uzgodnić `render.yaml` z panelem Rendera (build command).
-- [ ] **[KOD]** Zaktualizować Progress `context/changes/neon-migration/plan.md` po potwierdzeniu smoke/crona i ustawić status `implemented`.
+- [x] **[TY]** Smoke test live na Renderze: `/login/`, `/signup/`, dodanie reguły, „Run all”, historia — właściciel potwierdził 2026-12-29.
+- [x] **[TY]** Sprawdzić logi crona `data-pulse-scheduler` (`run_scheduled`) bez błędów bazy — potwierdzone.
+- [x] **[TY]** Zmienić hasło admina (widoczne w logu builda) i usunąć hardcoded tworzenie admina z build commanda Rendera — zrobione; hasło roli Neon także zrotowane (pkt 4).
+- [x] **[KOD/TY]** Uzgodnić `render.yaml` z panelem Rendera (build command) — zrobione.
+- [x] **[KOD]** Zaktualizować Progress `context/changes/neon-migration/plan.md` po potwierdzeniu smoke/crona i ustawić status `implemented` — zaktualizowane w tym commicie.
 
 ## Etap 1 — 10xBuilder (S-31)
 - [x] **[KOD]** `pip-audit`: podnieść Django do ≥6.1.4, `sqlparse` do 0.6.1, zaktualizować `uv.lock` i `requirements.txt`; ponowić audyt.
@@ -35,18 +35,18 @@
 - [x] **[KOD]** Sprawdzony brak wycieku sekretów w logach/artefaktach/komentarzach (0 dopasowań dla wzorców sekretów).
 - [ ] **[TY]** Screeny PR #6/#7, Environment i branch protection (bez sekretów) do rejestru dowodów.
 
-## Etap 4 — Baza testowa Neon (później)
-- [ ] **[TY/KOD]** Utworzyć drugą bazę/projekt Neon (monitored DB).
-- [ ] **[TY]** Uruchomić `scripts/seed_postgres.sql` (12 tabel demo z danymi).
-- [ ] **[TY]** Dodać `Connection` do tej bazy w UI.
-- [ ] **[KOD]** Rozszerzyć `seed_demo` o `--connection` i przypisać reguły do testowego połączenia.
-- [ ] **[TY]** Uruchomić reguły i potwierdzić OK/FAIL.
+## Etap 4 — Baza testowa Neon (zamknięty ręcznie w UI)
+- [x] **[TY]** Utworzyć drugą bazę/projekt Neon (monitored DB) — zrobione.
+- [x] **[TY]** Uruchomić `scripts/seed_postgres.sql` (12 tabel demo z danymi) — uruchomione ręcznie.
+- [x] **[TY]** Dodać `Connection` do tej bazy w UI — zrobione.
+- [x] **[TY/KOD]** Reguły demo podpięte ręcznie w UI do testowego połączenia (zamiast rozszerzania `seed_demo` o `--connection`); zmiana kodu niepotrzebna.
+- [x] **[TY]** Uruchomić reguły i potwierdzić OK/FAIL — właściciel potwierdził, że działa.
 
 ## Etap 5 — Porządki i zgłoszenie
 - [x] **[KOD]** Zaktualizować nieaktualne statusy: `rule-tags`, `trend-sparklines`, roadmapa M-06→done, S-31/S-32→implemented, wzmianki o Supabase w roadmapie (M-01 oznaczone historycznie).
 - [x] **[KOD]** Zaktualizować `context/certification/README.md` i `manual-checklist.md` (stan po commitach).
 - [ ] **[TY]** Potwierdzić kryteria i termin w portalu kursu; możliwość zgłoszenia 3 odznak razem.
-- [ ] **[TY]** Uzupełnić rejestr dowodów (SHA, testy/CI, README, link do appki, repo map, notatki domenowe, raport, screeny AI review, check).
+- [ ] **[TY]** Uzupełnić rejestr dowodów: link do appki Render, screeny PR #6/#7/Environment/branch protection (bez sekretów), linki do niezależnych human review S-31/S-32.
 - [ ] **[TY]** Sprawdzić brak sekretów w dowodach.
 - [ ] **[TY]** Wysłać formularz: wszystkie 3 odznaki w jednym oknie.
 
@@ -58,3 +58,4 @@
 - 2026-12-29: wykryty i naprawiony race w `review.yml`: push-triggered workflow_run anulował PR review (concurrency group bez typu eventu).
 - 2026-12-29: provider AI review zmieniony na Alibaba Cloud Model Studio Token Plan; Promptfoo 0.126.0 eval 2/2 (`qwen3.8-flash` + `deepseek-v4-pro`, `eval-v8G-2026-12-29T11:55:17`); runtime action używa `prompts/review.txt`, modelu `qwen3.8-flash` i `enable_thinking: false`; testy Node/workflow OK.
 - 2026-12-29: Champion domknięty live: Environment `ai-review` + sekret, `AI_REVIEW_ENABLED=true`; PR #6 pozytywny (`52542195791`, pass/`ai-cr:passed`), PR #7 negatywny (`52542957441`, fail/`ai-cr:failed`), PR #8 fail-closed (`52543640274`, failure); branch protection wymaga `AI Code Review`; skan logów 0 sekretów.
+- 2026-12-29: PR #9 zmergowany (`ce55ef8`); Etap 0 domknięty przez właściciela (Render smoke/cron OK, admin i build command posprzątane, hasło Neon zrotowane) → `neon-migration` status `implemented`; Etap 4 zamknięty ręcznie w UI (druga baza, seed SQL, Connection, reguły OK/FAIL). Pozostały tylko bramki właściciela: screeny/rejestr dowodów, prawdziwe human review S-31/S-32, portal i wysłanie 3 odznak.
