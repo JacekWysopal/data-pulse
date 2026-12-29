@@ -487,10 +487,10 @@ Status: done
 ---
 milestone_seq: 8
 milestone_id: m-08-certification-readiness
-milestone_status: open
+milestone_status: done
 main_goal: quality
 north_star: S-31
-top_blocker: github-pr-verification
+top_blocker: none
 updated: 2026-12-29
 ---
 
@@ -498,7 +498,7 @@ updated: 2026-12-29
 
 **M-08 — Certification readiness: 10xBuilder, 10xArchitect, 10xChampion**
 
-Status: in-progress
+Status: done
 Źródło: pakiet planowania przygotowany na potrzeby jednego kompletnego zgłoszenia certyfikacyjnego.
 
 Zakres: domknąć testy i dokumentację Buildera, wykonać małą zachowującą zachowanie zmianę granicy domenowej dla Architecta, oraz włączyć i ocenić AI code review dla Champion. Ustawienia GitHuba, sprawdzenie Rendera i samo wysłanie formularza pozostają ręcznymi bramkami.
@@ -509,7 +509,7 @@ Zakres: domknąć testy i dokumentację Buildera, wykonać małą zachowującą 
 |---|---|---|---|
 | S-31 | Builder — test readiness, CI baseline i dokumentacja | — | implemented |
 | S-32 | Architect — czysta granica ewaluacji reguł | S-31 | implemented |
-| S-33 | Champion — AI review, evals i bramka PR | S-31 | in-progress |
+| S-33 | Champion — AI review, evals i bramka PR | S-31 | implemented |
 
 ### S-31 — Builder test readiness
 
@@ -539,6 +539,6 @@ Zakres: domknąć testy i dokumentację Buildera, wykonać małą zachowującą 
 
 **Prerequisites:** S-31
 
-**Status:** in-progress
+**Status:** implemented
 
 **Manual gate:** GitHub secret, branch protection, rzeczywisty PR i końcowe zgłoszenie opisano w `context/certification/manual-checklist.md`.

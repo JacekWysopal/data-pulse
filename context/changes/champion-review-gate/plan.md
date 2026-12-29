@@ -245,7 +245,7 @@ No Django or database migration. The `ai-review` GitHub Environment secret, allo
 #### Manual
 
 - [x] 2.2 Runtime action loads `prompts/review.txt` (same file evaluated via `system_message: file://prompts/review.txt`) and uses the evaluated `qwen3.8-flash` model by default.
-- [ ] 2.7 Owner verifies the read-only resolver's real workflow-run ref and PR association while the gate is disabled; then configures the Environment allowlist to that trusted ref, adds the key, and enables `AI_REVIEW_ENABLED` only after evaluation and security prerequisites pass.
-- [ ] 2.3 Same-repository PR to `master` produces the `AI Code Review` check with the expected comment and label.
-- [ ] 2.4 The structured pass verdict succeeds and fail/missing verdict fails the gate; negative test PR remains unmerged.
-- [ ] 2.5 Review logs/artifacts/comments for secret leakage and configure branch protection.
+- [x] 2.7 Owner verified the resolver's trusted ref `master` on a real PR while the gate was disabled (run 52516327922), configured Environment `ai-review` with `master` allowlist and secret `ALIBABA_TOKEN_PLAN_API_KEY`, and enabled `AI_REVIEW_ENABLED=true` after evaluation passed.
+- [x] 2.3 Positive same-repository PR #6 produced the `AI Code Review` check (`pass`), six-score comment, and label `ai-cr:passed` (run 52542195791).
+- [x] 2.4 Structured verdict controls the gate: positive PR #6 passed; negative PR #7 (`fail`, SQL injection) got a failing `AI Code Review` check and label `ai-cr:failed` (run 52542957441) and remains unmerged; fail-closed PR #8 (prohibited `.env.example` path) failed input validation, did not call the model, published `AI Code Review` failure (run 52543640274) and remains unmerged.
+- [x] 2.5 Scanned review logs for secret patterns (0 matches), verified comments/artifacts contain no key; branch protection on `master` requires the `AI Code Review` status check.
