@@ -218,6 +218,8 @@ No Django or database migration. The `ai-review` GitHub Environment secret, allo
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles. See `references/progress-format.md`.
 
+> Provider amendment (2026-12-29): the course portal allows a non-Anthropic provider; the owner approved Alibaba Cloud Model Studio Token Plan (OpenAI-compatible endpoint `https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1`). The evaluated pair is reviewer `qwen3.8-flash` and independent rubric grader `deepseek-v4-pro`. Runtime loads `prompts/review.txt` and calls the same endpoint with forced `submit_review` tool use and `enable_thinking: false` for deterministic structured output.
+
 ### Phase 1: Promptfoo evaluation for the replacement reviewer
 
 #### Automated
@@ -226,14 +228,14 @@ No Django or database migration. The `ai-review` GitHub Environment secret, allo
 
 #### Manual
 
-- [ ] 1.2 Owner runs Promptfoo evaluation; safe and unsafe fixture assertions pass without sharing or echoing the key.
-- [ ] 1.3 Confirm prompt parity and model availability without exposing the key.
+- [x] 1.2 Owner-authorized Promptfoo 0.126.0 evaluation (Alibaba Token Plan): reviewer `qwen3.8-flash`, grader `deepseek-v4-pro`; safe and SQL-injection fixtures passed 2/2 (`eval-v8G-2026-12-29T11:55:17`), no key logged.
+- [x] 1.3 Confirmed `prompts/review.txt` matches the production rubric wording; both Token Plan model IDs are available and respond to forced `submit_review` tool calls.
 
 ### Phase 2: Share the evaluated prompt and enable the PR gate
 
 #### Automated
 
-- [ ] 2.1 `node --check .github/actions/ai-reviewer/dist/review.js` passes after prompt integration.
+- [x] 2.1 `node --check .github/actions/ai-reviewer/dist/review.js` passes after prompt integration; runtime also verified end-to-end on both synthetic fixtures (safe -> pass, SQL injection -> fail).
 - [x] 2.6 Python workflow/provenance/diff/result contract tests pass without network access or secrets.
 - [x] 2.8 Resolver handles actual workflow_run pull_requests repo metadata (nested id/name/url without full_name) with regression tests. — 0db64f5
 - [x] 2.9 Resolver verified on real same-repository PR with AI_REVIEW_ENABLED unset: resolve success, review/publish skipped (run 52509803856).
@@ -242,7 +244,7 @@ No Django or database migration. The `ai-review` GitHub Environment secret, allo
 
 #### Manual
 
-- [ ] 2.2 Confirm the runtime action loads the same prompt file evaluated in Phase 1.
+- [x] 2.2 Runtime action loads `prompts/review.txt` (same file evaluated via `system_message: file://prompts/review.txt`) and uses the evaluated `qwen3.8-flash` model by default.
 - [ ] 2.7 Owner verifies the read-only resolver's real workflow-run ref and PR association while the gate is disabled; then configures the Environment allowlist to that trusted ref, adds the key, and enables `AI_REVIEW_ENABLED` only after evaluation and security prerequisites pass.
 - [ ] 2.3 Same-repository PR to `master` produces the `AI Code Review` check with the expected comment and label.
 - [ ] 2.4 The structured pass verdict succeeds and fail/missing verdict fails the gate; negative test PR remains unmerged.
