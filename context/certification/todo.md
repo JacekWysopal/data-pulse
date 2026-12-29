@@ -22,7 +22,7 @@
 
 ## Etap 3 — 10xChampion (S-33)
 - [x] **[KOD]** Naprawić resolver (`associated base is not in the repository`) + test odtwarzający rzeczywisty payload GitHuba.
-- [ ] **[TY]** Testowy PR na `master` z wyłączoną bramką — resolve przechodzi; zapisać link runa.
+- [ ] **[TY/KOD]** Testowy PR na `master` z wyłączoną bramką — resolve przechodzi; zapisać link runa. (Fix resolwera jest na `dev`; live resolve zadziała dopiero po merge PR #3 na `master`, bo workflow checkoutuje kod z domyślnej gałęzi. Obecny PR #3: CI zielone, AI Code Review resolve failuje na starym skrypcie z `master`.)
 - [ ] **[TY]** Potwierdzić dostęp do modeli `claude-haiku-5-5` i `claude-sonnet-5-5`.
 - [ ] **[TY]** Uruchomić Promptfoo 0.126.0 eval z kluczem przez bezpieczny mechanizm; zapisać wynik bez klucza.
 - [ ] **[KOD]** Po eval podpiąć oceniony prompt z `prompts/review.json` i model do runtime action; `node --check`, testy.
@@ -51,4 +51,5 @@
 
 ## Postęp prac agenta
 - 2026-12-28: Etap 1 (pip-audit clean, 370 testów OK, plan Builder domknięty) i Etap 2 (raport Architecta z SHA) — `92d9549` na `dev`; PR #3 otwarty.
-- 2026-12-28: naprawiony resolver AI review (realny payload `workflow_run.pull_requests` bez `full_name`) + 3 testy regresyjne; commit na `dev`.
+- 2026-12-28: naprawiony resolver AI review (realny payload `workflow_run.pull_requests` bez `full_name`) + 3 testy regresyjne; commit `0db64f5` na `dev`.
+- 2026-12-29: PR #3 CI zielone (`52496192818`); AI Code Review resolve wciąż failuje, bo workflow używa `master` (stary skrypt) — potrzebny merge PR #3, potem ponowny test na nowym PR.
