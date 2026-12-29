@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "dj-database-url>=3.1.2",
-    "django>=6.1.1",
+    "django>=6.1.4",
     "django-environ>=0.14.0",
     "croniter>=6.0.0",
     "psycopg2-binary>=2.9.13",

@@ -213,5 +213,5 @@ No schema changes or data migrations are planned.
 
 #### Manual
 
-- [ ] 2.3 Report is at most two pages and evidence matches the final commit — report is 424 words and matches fresh local code/test evidence; final implementation SHA remains pending until the user creates the commit.
+- [x] 2.3 Report is at most two pages and evidence matches the final commit — report updated with implementation commit eb06b7b, merged c2d87a8; 370 tests, CI PR #1 success.
 - [x] 2.4 Repo map and domain notes match the current code boundaries; historical map metrics and uncommitted state are explicitly labeled.

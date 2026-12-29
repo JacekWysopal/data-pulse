@@ -1,0 +1,53 @@
+# Lista zadań domknięcia projektu — DataPulse
+
+> Status na bieżąco. `[x]` = zrobione, `[ ]` = do zrobienia. `[KOD]` = agent, `[TY]` = właściciel (dostęp do GitHuba/Rendera/Neon/konta kursu).
+
+## Etap 0 — Domykanie migracji Neon
+- [ ] **[TY]** Smoke test live na Renderze: `/login/`, `/signup/`, dodanie reguły, „Run all”, historia.
+- [ ] **[TY]** Sprawdzić logi crona `data-pulse-scheduler` (`run_scheduled`) bez błędów bazy.
+- [ ] **[TY]** Zmienić hasło admina (widoczne w logu builda) i usunąć hardcoded tworzenie admina z build commanda Rendera.
+- [ ] **[KOD/TY]** Uzgodnić `render.yaml` z panelem Rendera (build command).
+- [ ] **[KOD]** Zaktualizować Progress `context/changes/neon-migration/plan.md` po potwierdzeniu smoke/crona i ustawić status `implemented`.
+
+## Etap 1 — 10xBuilder (S-31)
+- [x] **[KOD]** `pip-audit`: podnieść Django do ≥6.1.4, `sqlparse` do 0.6.1, zaktualizować `uv.lock` i `requirements.txt`; ponowić audyt.
+- [x] **[KOD]** Uzupełnić Progress `builder-test-readiness/plan.md` (1.6, 2.4 + nowy wpis o audycie), status `implemented`.
+- [ ] **[TY]** Niezależny code review zmian Buildera — zapisać link.
+- [ ] **[TY]** Screeny działającej aplikacji i wpis do rejestru dowodów.
+
+## Etap 2 — 10xArchitect (S-32)
+- [x] **[KOD]** Zaktualizować `architect-check-engine/architect-report.md` (faktyczny SHA, bez „uncommitted”, aktualne testy, ≤2 strony).
+- [x] **[KOD]** Odhaczyć Progress 2.3 i status `implemented`.
+- [ ] **[TY]** Niezależny review człowieka S-32 + link.
+
+## Etap 3 — 10xChampion (S-33)
+- [ ] **[KOD]** Naprawić resolver (`associated base is not in the repository`) + test odtwarzający rzeczywisty payload GitHuba.
+- [ ] **[TY]** Testowy PR na `master` z wyłączoną bramką — resolve przechodzi; zapisać link runa.
+- [ ] **[TY]** Potwierdzić dostęp do modeli `claude-haiku-5-5` i `claude-sonnet-5-5`.
+- [ ] **[TY]** Uruchomić Promptfoo 0.126.0 eval z kluczem przez bezpieczny mechanizm; zapisać wynik bez klucza.
+- [ ] **[KOD]** Po eval podpiąć oceniony prompt z `prompts/review.json` i model do runtime action; `node --check`, testy.
+- [ ] **[TY]** GitHub Environment `ai-review` (allowlist ref + sekret `ANTHROPIC_API_KEY`).
+- [ ] **[TY]** Ustawić repo variable `AI_REVIEW_ENABLED=true` po eval i resolverze.
+- [ ] **[TY]** Pozytywny PR: komentarz, label `ai-cr:passed`, zielony check.
+- [ ] **[TY]** Negatywny PR: `fail`, czerwony check, label `ai-cr:failed`, nie mergować.
+- [ ] **[TY]** Fail-closed: błąd review / brak artefaktu / zmieniony head ⇒ `failure`.
+- [ ] **[TY]** Branch protection/ruleset na `master`: wymagany check `AI Code Review`.
+- [ ] **[TY]** Sprawdzić brak wycieku sekretów w logach/artefaktach/komentarzach; screeny.
+
+## Etap 4 — Baza testowa Neon (później)
+- [ ] **[TY/KOD]** Utworzyć drugą bazę/projekt Neon (monitored DB).
+- [ ] **[TY]** Uruchomić `scripts/seed_postgres.sql` (12 tabel demo z danymi).
+- [ ] **[TY]** Dodać `Connection` do tej bazy w UI.
+- [ ] **[KOD]** Rozszerzyć `seed_demo` o `--connection` i przypisać reguły do testowego połączenia.
+- [ ] **[TY]** Uruchomić reguły i potwierdzić OK/FAIL.
+
+## Etap 5 — Porządki i zgłoszenie
+- [ ] **[KOD]** Zaktualizować nieaktualne statusy: `rule-tags`, `trend-sparklines`, roadmapa M-06, `impl_reviewed` → `implemented`/archiwizacja, wzmianki o Supabase.
+- [ ] **[KOD]** Zaktualizować `context/certification/README.md` i `manual-checklist.md` (stan po commitach).
+- [ ] **[TY]** Potwierdzić kryteria i termin w portalu kursu; możliwość zgłoszenia 3 odznak razem.
+- [ ] **[TY]** Uzupełnić rejestr dowodów (SHA, testy/CI, README, link do appki, repo map, notatki domenowe, raport, screeny AI review, check).
+- [ ] **[TY]** Sprawdzić brak sekretów w dowodach.
+- [ ] **[TY]** Wysłać formularz: wszystkie 3 odznaki w jednym oknie.
+
+## Postęp prac agenta
+- 2026-12-28: utworzono listę; Etap 1 (pip-audit clean, 370 testów OK, plan Builder domknięty) i Etap 2 (raport Architecta z SHA) — commit na `dev`.
