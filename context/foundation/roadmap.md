@@ -16,7 +16,7 @@ top_blocker: deploy-pipeline
 Status: done
 Źródło: context/foundation/prd.md (v1) + codebase baseline (2026-09-23)
 
-Zakres: aplikacja DataPulse działa na Render z Supabase jako bazą. Użytkownik może
+Zakres: aplikacja DataPulse działa na Render z Supabase jako bazą (historycznie — obecnie baza aplikacji to Neon, patrz `context/changes/neon-migration/`). Użytkownik może
 dodać regułę, kliknąć „Uruchom sprawdzenie" i zobaczyć OK/FAIL z wartością zmierzoną
 — wszystko na produkcyjnym URL.
 
@@ -28,7 +28,7 @@ dodać regułę, kliknąć „Uruchom sprawdzenie" i zobaczyć OK/FAIL z wartoś
 |---|---|---|---|
 | F-01 | Deploy pipeline — gunicorn, requirements.txt, render.yaml | — | done |
 | F-02 | Statyczne pliki na Render — whitenoise | F-01 | done |
-| F-03 | Supabase jako app DB — DATABASE_URL na Render | F-01 | done |
+| F-03 | Supabase jako app DB — DATABASE_URL na Render (obecnie Neon) | F-01 | done |
 | F-04 | Pierwsze wdrożenie i smoke test US-01 | F-01, F-02, F-03 | done |
 | S-01 | US-01 end-to-end na produkcji: dodaj regułę → uruchom → OK/FAIL | F-04 | done |
 | S-02 | Historia wyników per reguła — US-02 drill-down | S-01 | done |
@@ -209,7 +209,7 @@ jako badge przy każdej regule. Jeden rzut oka pokazuje z której bazy pochodzi 
 
 ## Done — M-01
 
-- F-01, F-02, F-03, F-04 — deploy pipeline, whitenoise, Supabase
+- F-01, F-02, F-03, F-04 — deploy pipeline, whitenoise, Supabase (baza aplikacji później zmigrowana na Neon)
 - H-01 — requirements.txt
 - S-01 — US-01 end-to-end na produkcji
 - S-02 — historia wyników per reguła
@@ -461,7 +461,7 @@ Slack webhooks, check templates, REST API, alert digest, sparklines, row samplin
 ---
 milestone_seq: 6
 milestone_id: m-06-rule-builder-ux
-milestone_status: open
+milestone_status: done
 main_goal: ux
 north_star: S-30
 top_blocker: rule-wizard
@@ -471,17 +471,17 @@ top_blocker: rule-wizard
 
 **M-06 — Rule Builder UX: Wizard, Preview, Tags, Severity, Clone**
 
-Status: open
+Status: done
 Źródło: sesja robocza 2026-10-28
 
 | ID | Slice | Prereqs | Status |
 |---|---|---|---|
-| S-25 | Live preview — test rule before saving | — | new |
-| S-26 | Rule description field | — | new |
-| S-27 | Rule severity — critical/warning/info | — | new |
-| S-28 | Rule tags — filter and group | — | new |
-| S-29 | Clone rule — duplicate with one click | — | new |
-| S-30 | Rule wizard — 3-step form ⭐ | S-25,S-26,S-27,S-28 | new |
+| S-25 | Live preview — test rule before saving | — | implemented |
+| S-26 | Rule description field | — | implemented |
+| S-27 | Rule severity — critical/warning/info | — | implemented |
+| S-28 | Rule tags — filter and group | — | implemented |
+| S-29 | Clone rule — duplicate with one click | — | implemented |
+| S-30 | Rule wizard — 3-step form ⭐ | S-25,S-26,S-27,S-28 | implemented |
 
 ---
 ---
@@ -491,7 +491,7 @@ milestone_status: open
 main_goal: quality
 north_star: S-31
 top_blocker: github-pr-verification
-updated: 2026-11-24
+updated: 2026-12-29
 ---
 
 ## Milestone
@@ -507,8 +507,8 @@ Zakres: domknąć testy i dokumentację Buildera, wykonać małą zachowującą 
 
 | ID | Slice | Prereqs | Status |
 |---|---|---|---|
-| S-31 | Builder — test readiness, CI baseline i dokumentacja | — | in-progress |
-| S-32 | Architect — czysta granica ewaluacji reguł | S-31 | in-progress |
+| S-31 | Builder — test readiness, CI baseline i dokumentacja | — | implemented |
+| S-32 | Architect — czysta granica ewaluacji reguł | S-31 | implemented |
 | S-33 | Champion — AI review, evals i bramka PR | S-31 | in-progress |
 
 ### S-31 — Builder test readiness
@@ -519,7 +519,7 @@ Zakres: domknąć testy i dokumentację Buildera, wykonać małą zachowującą 
 
 **Prerequisites:** —
 
-**Status:** in-progress
+**Status:** implemented
 
 ### S-32 — Architect check-evaluation boundary
 
@@ -529,7 +529,7 @@ Zakres: domknąć testy i dokumentację Buildera, wykonać małą zachowującą 
 
 **Prerequisites:** S-31
 
-**Status:** in-progress
+**Status:** implemented
 
 ### S-33 — Champion AI review gate
 
