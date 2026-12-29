@@ -17,7 +17,7 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 
 ## Builder — dependency audit follow-up
 
-- [ ] Przejrzyj 17 wyników `pip-audit` dotyczących `certifi`, `filelock` i `msgpack`, ustal zakres aktualizacji i ponów audyt. Obecny skan zwrócił exit code 1; zależności nie zostały zmienione w S-31.
+- [x] Remediacja `pip-audit` wykonana w S-31: Django ≥6.1.4, `sqlparse` 0.6.1, odświeżony `uv.lock`/`requirements.txt`; skan zwraca `No known vulnerabilities found`.
 
 ## Builder — wdrożenie i demonstracja
 
@@ -53,7 +53,7 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 
 ## Pakiet dowodów i zgłoszenie
 
-> S-32 ma już lokalne notatki domenowe, ukierunkowaną aktualizację mapy i raport, ale zmiany pozostają niezacommitowane. Pozostaw rejestr dowodów niezaznaczony do czasu weryfikacji commitów i wymaganych bramek; lokalny artefakt nie jest dowodem PR/CI.
+> S-32 jest zmergowany w `eb06b7b` (PR #1) z zaktualizowanym raportem i mapą. Rejestr dowodów pozostaje niezaznaczony do czasu uzupełnienia linków przez właściciela; lokalny artefakt nie zastępuje wymaganych bramek.
 
 - [ ] Zbierz SHA commitów trzech slice'ów, wynik testów, README i link do aplikacji.
 - [ ] Dołącz mapę repozytorium, domenowe notatki Architecta oraz raport ograniczony do dwóch stron.

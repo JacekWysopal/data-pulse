@@ -243,7 +243,7 @@ No model or schema change is planned; no migration should be generated.
 #### Manual
 
 - [x] 1.5 Both action references are full SHAs with release comments and CI permissions are read-only.
-- [ ] 1.6 GitHub Actions runs the monitor test suite from the repository root.
+- [x] 1.6 GitHub Actions runs the monitor test suite from the repository root.
 
 ### Phase 2: Protect user-scoped check execution
 
@@ -255,7 +255,7 @@ No model or schema change is planned; no migration should be generated.
 
 #### Manual
 
-- [ ] 2.4 GitHub Actions passes with the new isolation tests included.
+- [x] 2.4 GitHub Actions passes with the new isolation tests included.
 
 ### Phase 3: Builder documentation alignment
 
@@ -264,6 +264,7 @@ No model or schema change is planned; no migration should be generated.
 - [x] 3.1 Test plan and README exist and are non-empty.
 - [x] 3.2 Django checks and full monitor test suite pass (354 tests, 1 existing skip).
 - [x] 3.3 `uv run pip-audit` completes and findings are reported — exit 1: 17 findings across certifi, filelock, and msgpack; remediation remains pending triage.
+- [x] 3.5 Dependency vulnerabilities remediated: Django >=6.1.4, sqlparse 0.6.1, dev deps updated; `uv run pip-audit` reports no known vulnerabilities.
 
 #### Manual
 

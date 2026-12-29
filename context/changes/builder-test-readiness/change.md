@@ -1,9 +1,9 @@
 ---
 change_id: builder-test-readiness
 title: Strengthen Builder test evidence and CI baseline
-status: implementing
+status: implemented
 created: 2026-11-24
-updated: 2026-11-24
+updated: 2026-12-28
 archived_at: null
 ---
 

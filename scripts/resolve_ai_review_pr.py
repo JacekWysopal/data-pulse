@@ -54,14 +54,24 @@ def _check_repository_side(associated: dict, current: dict, repository: str, nam
     if current_repo.get("full_name") != repository:
         raise ProvenanceError(f"current {name} is not in the repository")
 
+    current_repo_id = current_repo.get("id")
     associated_repo = associated.get("repo")
     if associated_repo is not None:
         associated_repo = _require_object(associated_repo, f"associated {name} repository is invalid")
-        if associated_repo.get("full_name") != repository:
+        associated_full_name = associated_repo.get("full_name")
+        if associated_full_name is not None and associated_full_name != repository:
             raise ProvenanceError(f"associated {name} is not in the repository")
+        associated_name = associated_repo.get("name")
+        if associated_name is not None and associated_name != repository.split("/", 1)[1]:
+            raise ProvenanceError(f"associated {name} is not in the repository")
+        associated_nested_id = associated_repo.get("id")
+        if associated_nested_id is not None and current_repo_id is not None:
+            if associated_nested_id != current_repo_id:
+                raise ProvenanceError(f"associated {name} repository does not match the current PR")
+        if associated_full_name is None and associated_name is None and associated_nested_id is None:
+            raise ProvenanceError(f"associated {name} repository is unavailable")
 
     associated_repo_id = associated.get("repo_id")
-    current_repo_id = current_repo.get("id")
     if associated_repo_id is not None and current_repo_id is not None:
         if associated_repo_id != current_repo_id:
             raise ProvenanceError(f"associated {name} repository does not match the current PR")

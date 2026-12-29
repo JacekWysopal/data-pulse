@@ -1,9 +1,9 @@
 ---
 change_id: architect-check-engine
 title: Extract pure rule evaluation into a domain boundary
-status: implementing
+status: implemented
 created: 2026-11-24
-updated: 2026-11-24
+updated: 2026-12-28
 archived_at: null
 ---
 

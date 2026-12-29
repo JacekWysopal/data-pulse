@@ -1,6 +1,6 @@
 # Architect Report — S-32: Check Evaluation Boundary
 
-**Status:** locally implemented and verified; working tree is uncommitted. This report is limited to the inspected code and local test evidence.
+**Status:** implemented and merged. Implementation commit `eb06b7b`, merged to `master` in `c2d87a8` (repo `JacekWysopal/data-pulse`). This report covers the implemented boundary and verified test evidence.
 
 ## Boundary and design decision
 
@@ -26,8 +26,9 @@ All commands used the sanitized local environment; tests used SQLite and mocks, 
 
 1. `DATABASE_URL='' MONITORED_DATABASE_URL='' SECRET_KEY='ci-secret-key-not-for-production' DEBUG='True' uv run python manage.py check` — passed; no issues.
 2. `DATABASE_URL='' MONITORED_DATABASE_URL='' SECRET_KEY='ci-secret-key-not-for-production' DEBUG='True' uv run python manage.py test monitor.tests.RuleEvaluationDomainTest --verbosity=2` — 8 tests passed.
-3. `DATABASE_URL='' MONITORED_DATABASE_URL='' SECRET_KEY='ci-secret-key-not-for-production' DEBUG='True' uv run python manage.py test monitor --verbosity=2` — 365 tests ran: 364 passed and 1 existing encryption-key-dependent test was skipped (`OK (skipped=1)`).
+3. `DATABASE_URL='' MONITORED_DATABASE_URL='' SECRET_KEY='ci-secret-key-not-for-production' DEBUG='True' uv run python manage.py test monitor --parallel 4 --verbosity=1` — 370 tests ran, `OK (skipped=1)`.
+4. GitHub Actions CI on PR #1 (`52390562037`) — success; implementation commit `eb06b7b` included in merged `master` via `c2d87a8`.
 
 ## Revision and verification limits
 
-The inspected working tree is based on `819ba2738afb5688b8a695e355817cb4b72015a4`; the local implementation and documentation are staged but **uncommitted**. This is a base-revision reference, not an implementation commit SHA. Consequently, final-commit metadata, GitHub Actions on a PR, and independent human review remain pending; this report does not claim those gates passed.
+The implementation commit is `eb06b7b` (merged into `master` via `c2d87a8`, PR #1). Local checks and GitHub Actions CI are verified; independent human code review of S-32 remains an owner gate tracked in `context/certification/manual-checklist.md` and is not claimed as passed by this report.
