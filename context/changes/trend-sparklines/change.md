@@ -1,9 +1,9 @@
 ---
 change_id: trend-sparklines
 title: Trend sparklines — row count and age history charts in rule list
-status: planned
+status: implemented
 created: 2026-10-28
-updated: 2026-10-28
+updated: 2026-12-29
 archived_at: null
 ---
 

@@ -22,7 +22,7 @@
 
 ## Etap 3 — 10xChampion (S-33)
 - [x] **[KOD]** Naprawić resolver (`associated base is not in the repository`) + test odtwarzający rzeczywisty payload GitHuba.
-- [ ] **[TY/KOD]** Testowy PR na `master` z wyłączoną bramką — resolve przechodzi; zapisać link runa. (Fix resolwera jest na `dev`; live resolve zadziała dopiero po merge PR #3 na `master`, bo workflow checkoutuje kod z domyślnej gałęzi. Obecny PR #3: CI zielone, AI Code Review resolve failuje na starym skrypcie z `master`.)
+- [x] **[TY/KOD]** Testowy PR na `master` z wyłączoną bramką — resolve przechodzi: run `52509803856` (`resolve` success, `review`/`publish` skipped, `AI_REVIEW_ENABLED` nieustawione).
 - [ ] **[TY]** Potwierdzić dostęp do modeli `claude-haiku-5-5` i `claude-sonnet-5-5`.
 - [ ] **[TY]** Uruchomić Promptfoo 0.126.0 eval z kluczem przez bezpieczny mechanizm; zapisać wynik bez klucza.
 - [ ] **[KOD]** Po eval podpiąć oceniony prompt z `prompts/review.json` i model do runtime action; `node --check`, testy.
@@ -42,8 +42,8 @@
 - [ ] **[TY]** Uruchomić reguły i potwierdzić OK/FAIL.
 
 ## Etap 5 — Porządki i zgłoszenie
-- [ ] **[KOD]** Zaktualizować nieaktualne statusy: `rule-tags`, `trend-sparklines`, roadmapa M-06, `impl_reviewed` → `implemented`/archiwizacja, wzmianki o Supabase.
-- [ ] **[KOD]** Zaktualizować `context/certification/README.md` i `manual-checklist.md` (stan po commitach).
+- [x] **[KOD]** Zaktualizować nieaktualne statusy: `rule-tags`, `trend-sparklines`, roadmapa M-06→done, S-31/S-32→implemented, wzmianki o Supabase w roadmapie (M-01 oznaczone historycznie).
+- [x] **[KOD]** Zaktualizować `context/certification/README.md` i `manual-checklist.md` (stan po commitach).
 - [ ] **[TY]** Potwierdzić kryteria i termin w portalu kursu; możliwość zgłoszenia 3 odznak razem.
 - [ ] **[TY]** Uzupełnić rejestr dowodów (SHA, testy/CI, README, link do appki, repo map, notatki domenowe, raport, screeny AI review, check).
 - [ ] **[TY]** Sprawdzić brak sekretów w dowodach.
@@ -52,4 +52,6 @@
 ## Postęp prac agenta
 - 2026-12-28: Etap 1 (pip-audit clean, 370 testów OK, plan Builder domknięty) i Etap 2 (raport Architecta z SHA) — `92d9549` na `dev`; PR #3 otwarty.
 - 2026-12-28: naprawiony resolver AI review (realny payload `workflow_run.pull_requests` bez `full_name`) + 3 testy regresyjne; commit `0db64f5` na `dev`.
-- 2026-12-29: PR #3 CI zielone (`52496192818`); AI Code Review resolve wciąż failuje, bo workflow używa `master` (stary skrypt) — potrzebny merge PR #3, potem ponowny test na nowym PR.
+- 2026-12-29: PR #3 CI zielone (`52496192818`); AI Code Review resolve failował na starym skrypcie z `master`. PR #3 zmergowany (`377d5f0`), deploy success (`52498469778`).
+- 2026-12-29: Etap 5 — zaktualizowane statusy changes/roadmapy; PR #4 (`fb447d2`) — live resolver verified: run `52509803856` resolve success, review/publish skipped.
+- 2026-12-29: wykryty i naprawiony race w `review.yml`: push-triggered workflow_run anulował PR review (concurrency group bez typu eventu).

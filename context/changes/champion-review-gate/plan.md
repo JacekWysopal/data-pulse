@@ -236,6 +236,8 @@ No Django or database migration. The `ai-review` GitHub Environment secret, allo
 - [ ] 2.1 `node --check .github/actions/ai-reviewer/dist/review.js` passes after prompt integration.
 - [x] 2.6 Python workflow/provenance/diff/result contract tests pass without network access or secrets.
 - [x] 2.8 Resolver handles actual workflow_run pull_requests repo metadata (nested id/name/url without full_name) with regression tests. — 0db64f5
+- [x] 2.9 Resolver verified on real same-repository PR with AI_REVIEW_ENABLED unset: resolve success, review/publish skipped (run 52509803856).
+- [x] 2.10 Concurrency group isolates push-triggered workflow_run (which also lists the open PR) from pull_request-triggered review, preventing accidental cancellation of PR review on branch pushes.
 - [x] Node metadata-input tests and reviewer/metadata-loader syntax checks pass locally; the gated prompt/model integration remains pending.
 
 #### Manual

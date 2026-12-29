@@ -952,6 +952,11 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertRegex(self.workflow_text, r"(?m)^permissions:\s*\{\}\s*$")
         self.assertNotIn("GH_TOKEN", self.workflow_text)
 
+    def test_concurrency_group_isolates_push_run_from_pull_request_run(self):
+        section = "\n".join(self.root_section(self.workflow_text, "concurrency"))
+        self.assertIn("github.event.workflow_run.event", section)
+        self.assertIn("github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.id", section)
+
     def test_jobs_keep_github_permissions_separated(self):
         resolve = self.job_block("resolve")
         review = self.job_block("review")
