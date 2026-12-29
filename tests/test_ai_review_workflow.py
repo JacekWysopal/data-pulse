@@ -274,6 +274,37 @@ class PullRequestProvenanceTests(unittest.TestCase):
 
         return resolve_pull_request(self.event, self.repository, api_get)
 
+    def _use_real_run_pull_request_repo_shape(self):
+        # GitHub's workflow-run API returns nested repo metadata with id/name/url
+        # (no full_name) and no top-level repo_id on pull_requests entries.
+        nested_repo = {
+            "id": 100,
+            "name": "data-pulse",
+            "url": "https://api.github.com/repos/example/data-pulse",
+        }
+        for side in ("base", "head"):
+            self.associated_pr[side].pop("repo_id", None)
+            self.associated_pr[side]["repo"] = dict(nested_repo)
+
+    def test_accepts_real_workflow_run_pr_repo_shape(self):
+        self._use_real_run_pull_request_repo_shape()
+
+        self.assertEqual(self.resolve(), {"pr_number": 7, "head_sha": "a" * 40})
+
+    def test_rejects_associated_repo_mismatch_without_full_name(self):
+        self._use_real_run_pull_request_repo_shape()
+        self.associated_pr["base"]["repo"]["id"] = 200
+
+        with self.assertRaises(ProvenanceError):
+            self.resolve()
+
+    def test_rejects_associated_repo_name_mismatch_without_full_name(self):
+        self._use_real_run_pull_request_repo_shape()
+        self.associated_pr["base"]["repo"]["name"] = "other-repo"
+
+        with self.assertRaises(ProvenanceError):
+            self.resolve()
+
     def test_accepts_exact_ci_run_and_current_same_repository_pr(self):
         self.assertEqual(self.resolve(), {"pr_number": 7, "head_sha": "a" * 40})
 

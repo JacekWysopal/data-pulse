@@ -21,7 +21,7 @@
 - [ ] **[TY]** Niezależny review człowieka S-32 + link.
 
 ## Etap 3 — 10xChampion (S-33)
-- [ ] **[KOD]** Naprawić resolver (`associated base is not in the repository`) + test odtwarzający rzeczywisty payload GitHuba.
+- [x] **[KOD]** Naprawić resolver (`associated base is not in the repository`) + test odtwarzający rzeczywisty payload GitHuba.
 - [ ] **[TY]** Testowy PR na `master` z wyłączoną bramką — resolve przechodzi; zapisać link runa.
 - [ ] **[TY]** Potwierdzić dostęp do modeli `claude-haiku-5-5` i `claude-sonnet-5-5`.
 - [ ] **[TY]** Uruchomić Promptfoo 0.126.0 eval z kluczem przez bezpieczny mechanizm; zapisać wynik bez klucza.
@@ -50,4 +50,5 @@
 - [ ] **[TY]** Wysłać formularz: wszystkie 3 odznaki w jednym oknie.
 
 ## Postęp prac agenta
-- 2026-12-28: utworzono listę; Etap 1 (pip-audit clean, 370 testów OK, plan Builder domknięty) i Etap 2 (raport Architecta z SHA) — commit na `dev`.
+- 2026-12-28: Etap 1 (pip-audit clean, 370 testów OK, plan Builder domknięty) i Etap 2 (raport Architecta z SHA) — `92d9549` na `dev`; PR #3 otwarty.
+- 2026-12-28: naprawiony resolver AI review (realny payload `workflow_run.pull_requests` bez `full_name`) + 3 testy regresyjne; commit na `dev`.
