@@ -228,24 +228,23 @@ No Django or database migration. The `ai-review` GitHub Environment secret, allo
 
 #### Manual
 
-- [x] 1.2 Owner-authorized Promptfoo 0.126.0 evaluation (Alibaba Token Plan): reviewer `qwen3.8-flash`, grader `deepseek-v4-pro`; safe and SQL-injection fixtures passed 2/2 (`eval-v8G-2026-12-29T11:55:17`), no key logged.
-- [x] 1.3 Confirmed `prompts/review.txt` matches the production rubric wording; both Token Plan model IDs are available and respond to forced `submit_review` tool calls.
+- [x] 1.2 Owner runs Promptfoo evaluation; safe and unsafe fixture assertions pass without sharing or echoing the key. — owner-authorized Promptfoo 0.126.0 eval (Alibaba Token Plan: `qwen3.8-flash` + `deepseek-v4-pro`) passed 2/2 (`eval-v8G-2026-12-29T11:55:17`), no key logged.
+- [x] 1.3 Confirm prompt parity and model availability without exposing the key. — `prompts/review.txt` matches the production rubric; both Token Plan model IDs available and respond to forced `submit_review` tool calls.
 
 ### Phase 2: Share the evaluated prompt and enable the PR gate
 
 #### Automated
 
-- [x] 2.1 `node --check .github/actions/ai-reviewer/dist/review.js` passes after prompt integration; runtime also verified end-to-end on both synthetic fixtures (safe -> pass, SQL injection -> fail).
+- [x] 2.1 `node --check .github/actions/ai-reviewer/dist/review.js` passes after prompt integration. — runtime verified end-to-end on both synthetic fixtures (safe -> pass, SQL injection -> fail).
 - [x] 2.6 Python workflow/provenance/diff/result contract tests pass without network access or secrets.
 - [x] 2.8 Resolver handles actual workflow_run pull_requests repo metadata (nested id/name/url without full_name) with regression tests. — 0db64f5
 - [x] 2.9 Resolver verified on real same-repository PR with AI_REVIEW_ENABLED unset: resolve success, review/publish skipped (run 52509803856).
 - [x] 2.10 Concurrency group isolates push-triggered workflow_run (which also lists the open PR) from pull_request-triggered review, preventing accidental cancellation of PR review on branch pushes.
-- [x] Node metadata-input tests and reviewer/metadata-loader syntax checks pass locally; the gated prompt/model integration remains pending.
 
 #### Manual
 
-- [x] 2.2 Runtime action loads `prompts/review.txt` (same file evaluated via `system_message: file://prompts/review.txt`) and uses the evaluated `qwen3.8-flash` model by default.
-- [x] 2.7 Owner verified the resolver's trusted ref `master` on a real PR while the gate was disabled (run 52516327922), configured Environment `ai-review` with `master` allowlist and secret `ALIBABA_TOKEN_PLAN_API_KEY`, and enabled `AI_REVIEW_ENABLED=true` after evaluation passed.
-- [x] 2.3 Positive same-repository PR #6 produced the `AI Code Review` check (`pass`), six-score comment, and label `ai-cr:passed` (run 52542195791).
-- [x] 2.4 Structured verdict controls the gate: positive PR #6 passed; negative PR #7 (`fail`, SQL injection) got a failing `AI Code Review` check and label `ai-cr:failed` (run 52542957441) and remains unmerged; fail-closed PR #8 (prohibited `.env.example` path) failed input validation, did not call the model, published `AI Code Review` failure (run 52543640274) and remains unmerged.
-- [x] 2.5 Scanned review logs for secret patterns (0 matches), verified comments/artifacts contain no key; branch protection on `master` requires the `AI Code Review` status check.
+- [x] 2.2 Confirm the runtime action loads the same prompt file evaluated in Phase 1. — runtime loads `prompts/review.txt` (evaluated via `system_message: file://prompts/review.txt`) and defaults to `qwen3.8-flash`.
+- [x] 2.7 Owner verifies the read-only resolver's real workflow-run ref and PR association while the gate is disabled; then configures the Environment allowlist to that trusted ref, adds the key, and enables `AI_REVIEW_ENABLED` only after evaluation and security prerequisites pass. — resolver verified on PR #5 (run 52516327922); Environment `ai-review` restricted to `master`, secret `ALIBABA_TOKEN_PLAN_API_KEY` added, `AI_REVIEW_ENABLED=true`.
+- [x] 2.3 Same-repository PR to `master` produces the `AI Code Review` check with the expected comment and label. — PR #6: pass status, six-score comment, `ai-cr:passed` (run 52542195791).
+- [x] 2.4 The structured pass verdict succeeds and fail/missing verdict fails the gate; negative test PR remains unmerged. — PR #6 pass; PR #7 fail + `ai-cr:failed` (run 52542957441); PR #8 fail-closed validation failure without model call (run 52543640274); PR #7/#8 unmerged.
+- [x] 2.5 Review logs/artifacts/comments for secret leakage and configure branch protection. — log scan 0 matches; comments/artifacts contain no key; branch protection on `master` requires `AI Code Review`.

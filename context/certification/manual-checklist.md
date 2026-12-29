@@ -11,8 +11,8 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 
 ## Builder — CI i code review (S-31)
 
-- [ ] Utwórz PR po uzgodnieniu commita/brancha i potwierdź, że bazowy workflow CI przechodzi z root repozytorium.
-- [ ] Po dodaniu testu izolacji uruchom CI ponownie na PR i zachowaj link do runa.
+- [x] PR-y S-31/S-32 zmergowane; CI przechodzi z root repozytorium (PR #1, #2, #3, #5; m.in. run `52515947965`).
+- [x] Po dodaniu testu izolacji uruchomiono CI na PR; wyniki zielone (PR #1/#2/#3/#5).
 - [ ] Zapewnij niezależny code review zmian S-31; zapisz link do review lub PR.
 
 ## Builder — dependency audit follow-up
@@ -21,15 +21,15 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 
 ## Builder — wdrożenie i demonstracja
 
-- [ ] Potwierdź adres działającej aplikacji Render i sprawdź go ręcznie.
-- [ ] Wykonaj bezpieczny smoke test: zaloguj się, utwórz przykładową regułę, uruchom ją i pokaż historię wyniku.
+- [x] Właściciel potwierdził działającą aplikację Render i wykonał ręczny smoke test (2026-12-29).
+- [x] Smoke test wykonany: logowanie, `/signup/`, utworzenie reguły, „Run all”, historia wyniku — działa (właściciel, 2026-12-29).
 - [ ] Zrób zrzuty ekranu bez URL-i baz, sekretów, danych produkcyjnych i danych innych użytkowników.
 
 ## Architect — review i revision (S-32)
 
 - [ ] Po uzyskaniu zgody na commit/PR zapewnij niezależny review człowieka. AI review wykrył jedną drobną niespójność okien historycznej mapy i nie zastępuje wymaganej weryfikacji człowieka.
-- [ ] Po utworzeniu commita zweryfikuj, że mapa, notatki domenowe i raport są obecne w `HEAD`, i zapisz rzeczywisty SHA; nie używaj SHA bazowego jako SHA implementacji.
-- [ ] Uruchom i zachowaj wynik CI na PR; lokalne testy nie zamykają tej bramki.
+- [x] Zweryfikowano obecność mapy, notatek domenowych i raportu w `HEAD`: implementacja `eb06b7b`, raport zaktualizowany w `92d9549`; mapa `context/map/repo-map.md`, notatki `context/domain/`, raport `context/changes/architect-check-engine/architect-report.md`.
+- [x] CI na PR dla S-32 zielone (PR #1/#3; testy `monitor`: 370, `OK (skipped=1)`).
 
 ## Champion — warunki wstępne
 
@@ -54,11 +54,12 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 
 ## Pakiet dowodów i zgłoszenie
 
-> S-32 jest zmergowany w `eb06b7b` (PR #1) z zaktualizowanym raportem i mapą. Rejestr dowodów pozostaje niezaznaczony do czasu uzupełnienia linków przez właściciela; lokalny artefakt nie zastępuje wymaganych bramek.
+> S-32 jest zmergowany w `eb06b7b` (PR #1) z zaktualizowanym raportem i mapą; S-33 działa live na `master` (`5218be2`, PR #9 `ce55ef8`). Rejestr dowodów uzupełniono o znane linki; brakuje URL aplikacji, screenów oraz prawdziwych, niezależnych human review S-31/S-32.
 
-- [ ] Zbierz SHA commitów trzech slice'ów, wynik testów, README i link do aplikacji.
-- [ ] Dołącz mapę repozytorium, domenowe notatki Architecta oraz raport ograniczony do dwóch stron.
-- [ ] Dołącz link/screeny z PR-a AI review: komentarz, werdykt, etykietę i wymagany check.
+- [x] SHA commitów, wyniki testów i README zebrane: S-32 `eb06b7b` (raport `92d9549`), Champion `5218be2`/`ce55ef8`; testy `monitor` 370 `OK (skipped=1)`; README i test plan w repo.
+- [ ] Link do działającej aplikacji Render — wklej do rejestru dowodów poniżej.
+- [x] Mapa repozytorium, notatki domenowe Architecta i raport ≤ 2 strony dołączone: `context/map/repo-map.md`, `context/domain/`, `context/changes/architect-check-engine/architect-report.md`.
+- [ ] Dołącz screeny z PR-a AI review: komentarz, werdykt, etykietę i wymagany check (linki do PR #6/#7/#8 są w rejestrze poniżej; brakuje zrzutów).
 - [ ] Sprawdź, że żaden dowód nie zawiera sekretów ani produkcyjnych connection stringów.
 - [ ] W formularzu wybierz wszystkie trzy odznaki i wyślij komplet w jednym wybranym oknie.
 
@@ -66,10 +67,13 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 
 | Obszar | Link / ścieżka dowodu | Zweryfikowane |
 |---|---|---|
-| Builder — działająca aplikacja |  | ☐ |
-| Builder — testy i test plan |  | ☐ |
-| Architect — mapa i notatki domenowe |  | ☐ |
-| Architect — raport ≤ 2 strony |  | ☐ |
-| Champion — testowy PR i werdykt |  | ☐ |
-| Champion — wymagany check w branch protection |  | ☐ |
-| Formularz — wszystkie 3 odznaki w jednym zgłoszeniu |  | ☐ |
+| Builder — działająca aplikacja | (wklej URL Rendera) | ☐ |
+| Builder — testy i test plan | `context/foundation/test-plan.md`, `README.md`; 370 testów `OK (skipped=1)`; CI run `52515947965` | ☑ |
+| Builder — niezależny human review | (wklej link do review) | ☐ |
+| Architect — mapa i notatki domenowe | `context/map/repo-map.md`, `context/domain/monitoring-bounded-context.md`, `context/domain/check-evaluation.md` | ☑ |
+| Architect — raport ≤ 2 strony | `context/changes/architect-check-engine/architect-report.md` (impl. `eb06b7b`) | ☑ |
+| Architect — niezależny human review | (wklej link do review) | ☐ |
+| Champion — testowy PR i werdykt | PR #6 pass (`52542195791`, `ai-cr:passed`), PR #7 fail (`52542957441`, `ai-cr:failed`), PR #8 fail-closed (`52543640274`) | ☑ |
+| Champion — wymagany check w branch protection | `master` → required status check `AI Code Review` | ☑ |
+| Champion — screeny (bez sekretów) | (PR #6/#7, Environment `ai-review`, branch protection) | ☐ |
+| Formularz — wszystkie 3 odznaki w jednym zgłoszeniu | (jeden formularz, 3 odznaki) | ☐ |

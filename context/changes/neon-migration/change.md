@@ -1,9 +1,9 @@
 ---
 change_id: neon-migration
 title: Podmiana bazy aplikacji na Neon PostgreSQL
-status: implementing
+status: implemented
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 archived_at: null
 ---
 
