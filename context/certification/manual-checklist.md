@@ -67,13 +67,13 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 
 | Obszar | Link / ścieżka dowodu | Zweryfikowane |
 |---|---|---|
-| Builder — działająca aplikacja | (wklej URL Rendera) | ☐ |
+| Builder — działająca aplikacja | https://data-pulse-cwij.onrender.com | ☑ |
 | Builder — testy i test plan | `context/foundation/test-plan.md`, `README.md`; 370 testów `OK (skipped=1)`; CI run `52515947965` | ☑ |
-| Builder — niezależny human review | (wklej link do review) | ☐ |
+| Builder — niezależny human review | issue #11: https://github.com/JacekWysopal/data-pulse/issues/11 ; guide: `context/changes/builder-test-readiness/reviews/human-review-guide.md` (wklej link do komentarza) | ☐ |
 | Architect — mapa i notatki domenowe | `context/map/repo-map.md`, `context/domain/monitoring-bounded-context.md`, `context/domain/check-evaluation.md` | ☑ |
 | Architect — raport ≤ 2 strony | `context/changes/architect-check-engine/architect-report.md` (impl. `eb06b7b`) | ☑ |
-| Architect — niezależny human review | (wklej link do review) | ☐ |
+| Architect — niezależny human review | issue #12: https://github.com/JacekWysopal/data-pulse/issues/12 ; guide: `context/changes/architect-check-engine/reviews/human-review-guide.md` (wklej link do komentarza) | ☐ |
 | Champion — testowy PR i werdykt | PR #6 pass (`52542195791`, `ai-cr:passed`), PR #7 fail (`52542957441`, `ai-cr:failed`), PR #8 fail-closed (`52543640274`) | ☑ |
 | Champion — wymagany check w branch protection | `master` → required status check `AI Code Review` | ☑ |
-| Champion — screeny (bez sekretów) | (PR #6/#7, Environment `ai-review`, branch protection) | ☐ |
+| Champion — screeny (bez sekretów) | zapisz w `context/certification/evidence/screenshots/` (patrz README) lub wklej link zewnętrzny; PR #6/#7, Environment, branch protection | ☐ |
 | Formularz — wszystkie 3 odznaki w jednym zgłoszeniu | (jeden formularz, 3 odznaki) | ☐ |
