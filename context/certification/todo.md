@@ -54,3 +54,4 @@
 - 2026-12-28: naprawiony resolver AI review (realny payload `workflow_run.pull_requests` bez `full_name`) + 3 testy regresyjne; commit `0db64f5` na `dev`.
 - 2026-12-29: PR #3 CI zielone (`52496192818`); AI Code Review resolve failował na starym skrypcie z `master`. PR #3 zmergowany (`377d5f0`), deploy success (`52498469778`).
 - 2026-12-29: Etap 5 — zaktualizowane statusy changes/roadmapy; PR #4 (`fb447d2`) — live resolver verified: run `52509803856` resolve success, review/publish skipped.
+- 2026-12-29: wykryty i naprawiony race w `review.yml`: push-triggered workflow_run anulował PR review (concurrency group bez typu eventu).
