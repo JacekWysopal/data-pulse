@@ -26,13 +26,14 @@
 - [x] **[TY/KOD]** Potwierdzony dostęp do modeli Alibaba Cloud Model Studio Token Plan: recenzent `qwen3.8-flash`, sędzia `deepseek-v4-pro` (portal kursu pozwala na innego providera).
 - [x] **[TY/KOD]** Promptfoo 0.126.0 eval (Alibaba Token Plan, klucz tylko w zmiennej środowiskowej): 2/2 passed, `eval-v8G-2026-12-29T11:55:17`; runtime action end-to-end: safe → pass, SQL injection → fail.
 - [x] **[KOD]** Po eval podpięty oceniony prompt `prompts/review.txt` i model `qwen3.8-flash` (OpenAI-compatible Token Plan, wymuszone `submit_review`, `enable_thinking: false`); `node --check`, 8 testów Node, 82 testy workflow OK.
-- [ ] **[TY]** GitHub Environment `ai-review`: allowlist zaufanego refu (`master`) + sekret `ALIBABA_TOKEN_PLAN_API_KEY` (aktywny klucz z konsoli Token Plan).
-- [ ] **[TY]** Ustawić repo variable `AI_REVIEW_ENABLED=true` po eval i resolverze.
-- [ ] **[TY]** Pozytywny PR: komentarz, label `ai-cr:passed`, zielony check.
-- [ ] **[TY]** Negatywny PR: `fail`, czerwony check, label `ai-cr:failed`, nie mergować.
-- [ ] **[TY]** Fail-closed: błąd review / brak artefaktu / zmieniony head ⇒ `failure`.
-- [ ] **[TY]** Branch protection/ruleset na `master`: wymagany check `AI Code Review`.
-- [ ] **[TY]** Sprawdzić brak wycieku sekretów w logach/artefaktach/komentarzach; screeny.
+- [x] **[TY]** GitHub Environment `ai-review`: allowlist `master` + sekret `ALIBABA_TOKEN_PLAN_API_KEY` dodany przez właściciela.
+- [x] **[KOD]** Ustawiona repo variable `AI_REVIEW_ENABLED=true` po eval i resolverze.
+- [x] **[KOD]** Pozytywny PR #6: komentarz, label `ai-cr:passed`, zielony check (`52542195791`).
+- [x] **[KOD]** Negatywny PR #7: `fail`, czerwony check, label `ai-cr:failed`, nie mergować (`52542957441`).
+- [x] **[KOD]** Fail-closed: testy jednostkowe + live PR #8 (zakazana ścieżka `.env.example`) ⇒ `failure` bez wywołania modelu (`52543640274`).
+- [x] **[KOD]** Branch protection na `master`: wymagany check `AI Code Review`.
+- [x] **[KOD]** Sprawdzony brak wycieku sekretów w logach/artefaktach/komentarzach (0 dopasowań dla wzorców sekretów).
+- [ ] **[TY]** Screeny PR #6/#7, Environment i branch protection (bez sekretów) do rejestru dowodów.
 
 ## Etap 4 — Baza testowa Neon (później)
 - [ ] **[TY/KOD]** Utworzyć drugą bazę/projekt Neon (monitored DB).
@@ -56,3 +57,4 @@
 - 2026-12-29: Etap 5 — zaktualizowane statusy changes/roadmapy; PR #4 (`fb447d2`) — live resolver verified: run `52509803856` resolve success, review/publish skipped.
 - 2026-12-29: wykryty i naprawiony race w `review.yml`: push-triggered workflow_run anulował PR review (concurrency group bez typu eventu).
 - 2026-12-29: provider AI review zmieniony na Alibaba Cloud Model Studio Token Plan; Promptfoo 0.126.0 eval 2/2 (`qwen3.8-flash` + `deepseek-v4-pro`, `eval-v8G-2026-12-29T11:55:17`); runtime action używa `prompts/review.txt`, modelu `qwen3.8-flash` i `enable_thinking: false`; testy Node/workflow OK.
+- 2026-12-29: Champion domknięty live: Environment `ai-review` + sekret, `AI_REVIEW_ENABLED=true`; PR #6 pozytywny (`52542195791`, pass/`ai-cr:passed`), PR #7 negatywny (`52542957441`, fail/`ai-cr:failed`), PR #8 fail-closed (`52543640274`, failure); branch protection wymaga `AI Code Review`; skan logów 0 sekretów.
