@@ -112,6 +112,25 @@ class ConnectionModelTest(TestCase):
         )
         self.assertIn(('sslmode', 'require'), query_params)
 
+    def test_masked_url_redacts_urls_without_authority(self):
+        synthetic_password = 'synthetic-no-authority-password-123456'
+        urls = [
+            f'user:{synthetic_password}@host/db',
+            f'postgres:password={synthetic_password}',
+            f'postgresql:///db password={synthetic_password}',
+            f'postgresql:///db?password={synthetic_password}',
+        ]
+
+        for index, url in enumerate(urls):
+            with self.subTest(url=url):
+                conn = make_connection(
+                    name=f'no_authority_{index}',
+                    url=url,
+                    user=self.user,
+                )
+                self.assertNotIn(synthetic_password, conn.masked_url)
+                self.assertEqual(conn.masked_url, '***')
+
     def test_masked_url_redacts_libpq_keyword_value_connection_string(self):
         connection_password = 'synthetic-dsn-password-123456'
         conn = make_connection(

@@ -12,13 +12,13 @@
 ## Etap 1 — 10xBuilder (S-31)
 - [x] **[KOD]** `pip-audit`: podnieść Django do ≥6.1.4, `sqlparse` do 0.6.1, zaktualizować `uv.lock` i `requirements.txt`; ponowić audyt.
 - [x] **[KOD]** Uzupełnić Progress `builder-test-readiness/plan.md` (1.6, 2.4 + nowy wpis o audycie), status `implemented`.
-- [ ] **[TY]** Niezależny code review zmian Buildera — zapisać link.
+- [x] **[TY]** Niezależny code review zmian Buildera — [MarcinKaka, issue #11](https://github.com/JacekWysopal/data-pulse/issues/11#issuecomment-8253204859): APPROVE WITH MINOR COMMENTS; link w rejestrze; drobne uwagi wdrożone w PR #14.
 - [ ] **[TY]** Screeny działającej aplikacji i wpis do rejestru dowodów.
 
 ## Etap 2 — 10xArchitect (S-32)
 - [x] **[KOD]** Zaktualizować `architect-check-engine/architect-report.md` (faktyczny SHA, bez „uncommitted”, aktualne testy, ≤2 strony).
 - [x] **[KOD]** Odhaczyć Progress 2.3 i status `implemented`.
-- [ ] **[TY]** Niezależny review człowieka S-32 + link.
+- [x] **[TY]** Niezależny review człowieka S-32 — [SebastianLat999, issue #12](https://github.com/JacekWysopal/data-pulse/issues/12#issuecomment-8253037391): APPROVE WITH MINOR COMMENTS; link w rejestrze; uwagi dokumentacyjne wdrożone w PR #14.
 
 ## Etap 3 — 10xChampion (S-33)
 - [x] **[KOD]** Naprawić resolver (`associated base is not in the repository`) + test odtwarzający rzeczywisty payload GitHuba.
@@ -46,7 +46,7 @@
 - [x] **[KOD]** Zaktualizować nieaktualne statusy: `rule-tags`, `trend-sparklines`, roadmapa M-06→done, S-31/S-32→implemented, wzmianki o Supabase w roadmapie (M-01 oznaczone historycznie).
 - [x] **[KOD]** Zaktualizować `context/certification/README.md` i `manual-checklist.md` (stan po commitach).
 - [ ] **[TY]** Potwierdzić kryteria i termin w portalu kursu; możliwość zgłoszenia 3 odznak razem.
-- [ ] **[TY]** Uzupełnić rejestr dowodów: link do appki Render, screeny PR #6/#7/Environment/branch protection (bez sekretów), linki do niezależnych human review S-31/S-32.
+- [ ] **[TY]** Uzupełnić rejestr dowodów: screeny PR #6/#7/Environment/branch protection oraz screeny Buildera (bez sekretów) — URL Render i linki do niezależnych human review S-31/S-32 są już wpisane.
 - [ ] **[TY]** Sprawdzić brak sekretów w dowodach.
 - [ ] **[TY]** Wysłać formularz: wszystkie 3 odznaki w jednym oknie.
 
@@ -59,3 +59,4 @@
 - 2026-12-29: provider AI review zmieniony na Alibaba Cloud Model Studio Token Plan; Promptfoo 0.126.0 eval 2/2 (`qwen3.8-flash` + `deepseek-v4-pro`, `eval-v8G-2026-12-29T11:55:17`); runtime action używa `prompts/review.txt`, modelu `qwen3.8-flash` i `enable_thinking: false`; testy Node/workflow OK.
 - 2026-12-29: Champion domknięty live: Environment `ai-review` + sekret, `AI_REVIEW_ENABLED=true`; PR #6 pozytywny (`52542195791`, pass/`ai-cr:passed`), PR #7 negatywny (`52542957441`, fail/`ai-cr:failed`), PR #8 fail-closed (`52543640274`, failure); branch protection wymaga `AI Code Review`; skan logów 0 sekretów.
 - 2026-12-29: PR #9 zmergowany (`ce55ef8`); Etap 0 domknięty przez właściciela (Render smoke/cron OK, admin i build command posprzątane, hasło Neon zrotowane) → `neon-migration` status `implemented`; Etap 4 zamknięty ręcznie w UI (druga baza, seed SQL, Connection, reguły OK/FAIL). Pozostały tylko bramki właściciela: screeny/rejestr dowodów, prawdziwe human review S-31/S-32, portal i wysłanie 3 odznak.
+- 2026-12-31: niezależne human review gotowe — MarcinKaka (S-31, issue #11) i SebastianLat999 (S-32, issue #12), oba APPROVE WITH MINOR COMMENTS; linki wpisane do rejestru. Drobne uwagi wdrożone w PR #14 (`masked_url` dla URL-i bez authority → `***` + test regresyjny, `deploy.yml` `permissions: {}`, aktualizacja shape-notes/repo-map/evidence/raportu). Pozostały: screeny, potwierdzenie w portalu i wysłanie formularza.

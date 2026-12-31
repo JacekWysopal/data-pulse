@@ -1,10 +1,11 @@
 ---
 artifact: repo-map
 generated: 2026-11-24
+updated: 2026-12-31
 repo_root: .
 history_window: "2026-10-18..2026-10-28 @ 708cbc03 (historyczny snapshot; nieodświeżony)"
 working_tree_base: 819ba2738afb5688b8a695e355817cb4b72015a4
-implementation_commit: pending (local changes staged; final commit SHA not yet created)
+implementation_commit: eb06b7b (S-32; merged to master in c2d87a8)
 evidence_sources: "historyczny git-only Wide Scan + ukierunkowany odczyt kodu S-32; brak forge evidence"
 graph_coverage: "Python: historyczny ręczny graph (fallback 4, pewność niska-średnia); dodatkowa weryfikacja bieżącej krawędzi services→domain w evidence/3-structure.md"
 evidence: context/map/evidence/
@@ -12,7 +13,7 @@ evidence: context/map/evidence/
 
 ## TL;DR
 
-DataPulse to aplikacja webowa Django do monitorowania jakości danych w PostgreSQL i MySQL. Zalogowani użytkownicy definiują własne reguły volume/freshness/custom SQL, przypisują je do połączeń, uruchamiają ręcznie lub przez harmonogram i przeglądają wyniki OK/FAIL/ERROR. Historyczny Wide Scan wskazywał C2 (uruchamianie sprawdzeń) i P2 (modele/migracje) jako strefy ryzyka; statystyki aktywności kończą się na końcu października 2026 i nie zostały odświeżone w tej aktualizacji. `monitor/services.py` nadal wykonuje SQL, otwiera połączenia i orkiestruje przebiegi; czyste predykaty ewaluacji znajdują się w `monitor/domain/check_evaluation.py`. `monitor/views.py` pozostaje wspólnym wejściem HTTP dla możliwości produktu. Aktualizacja S-32 jest lokalna i niezacommitowana; szczegóły i ograniczenia są w sekcji Ograniczenia.
+DataPulse to aplikacja webowa Django do monitorowania jakości danych w PostgreSQL i MySQL. Zalogowani użytkownicy definiują własne reguły volume/freshness/custom SQL, przypisują je do połączeń, uruchamiają ręcznie lub przez harmonogram i przeglądają wyniki OK/FAIL/ERROR. Historyczny Wide Scan wskazywał C2 (uruchamianie sprawdzeń) i P2 (modele/migracje) jako strefy ryzyka; statystyki aktywności kończą się na końcu października 2026 i nie zostały odświeżone w tej aktualizacji. `monitor/services.py` nadal wykonuje SQL, otwiera połączenia i orkiestruje przebiegi; czyste predykaty ewaluacji znajdują się w `monitor/domain/check_evaluation.py`. `monitor/views.py` pozostaje wspólnym wejściem HTTP dla możliwości produktu. Aktualizacja S-32 jest zaimplementowana w `eb06b7b` (merged w `c2d87a8`); szczegóły i ograniczenia są w sekcji Ograniczenia.
 
 ```mermaid
 graph TD
@@ -83,7 +84,7 @@ Wszystkie krawędzie zweryfikowane w źródle — `context/map/evidence/3-struct
 | C1 (forms.py, views.py) | P2 (models.py) | forms→models [Connection, Rule]; views→models | import — evidence | nie |
 | C1 (views.py) | C2 (services.py) | views→services [run_single_rule] | import — evidence | nie |
 | C2 (services.py, run_scheduled.py) | P2 (models.py) | services→models [CheckRun, Rule, RuleResult, Connection]; cmd→models [Rule] | import — evidence | nie |
-| C2 (`monitor/services.py`) | D1 (`monitor/domain/check_evaluation.py`) | services→czyste predykaty `custom_sql_fails` / `volume_rule_fails` | import i wywołania w working tree; `evidence/3-structure.md` — S-32 update | nie |
+| C2 (`monitor/services.py`) | D1 (`monitor/domain/check_evaluation.py`) | services→czyste predykaty `custom_sql_fails` / `volume_rule_fails` | import i wywołania w kodzie; S-32 commit `eb06b7b` (merged `c2d87a8`); `evidence/3-structure.md` — S-32 update | nie |
 | C4 (views.py) | C2 (services.py) | views→services [get_schema_tables, get_schema_columns] | import — evidence | nie |
 | C4 (views.py) | P2 (models.py) | views→models | import — evidence | nie |
 | C5, C6 (views.py) | P2 (models.py) | views→models | import — evidence | nie |
@@ -220,8 +221,8 @@ Lista dla osoby wchodzącej w projekt lub wracającej po przerwie. Kolejność: 
 
 - To jest ukierunkowana aktualizacja granicy check-evaluation, nie pełny Wide Scan. Historyczne pliki `1-history`, `2-discussion` i `4-people` oraz metryki buzz nadal opisują skan z końca października 2026; nie zostały przeliczone.
 - Bieżący odczyt kodu potwierdził krawędź `monitor/services.py` → `monitor/domain/check_evaluation.py`. SQL, połączenia, zapis wyników i powiadomienia pozostały w `monitor/services.py`; dowód: `evidence/3-structure.md` (targeted S-32 update).
-- `working_tree_base` wskazuje bazę roboczą, nie commit implementacji. Zmiany S-32 są niezacommitowane, więc nowe ścieżki zweryfikowano w working tree; sprawdzenie ich obecności w `HEAD` i finalny commit SHA pozostają pending.
-- Zmiana nie przelicza pierwotnych sygnałów C2/P2 ani nie potwierdza statusu GitHub CI.
+- Analiza S-32 została wykonana na working tree względem `819ba2738afb5688b8a695e355817cb4b72015a4`; implementacja została następnie zacommitowana jako `eb06b7b` i zmergowana do `master` w `c2d87a8`. Kod i ścieżki są obecne w `HEAD`.
+- Zmiana nie przelicza pierwotnych sygnałów C2/P2 ani historycznego grafu. CI PR #1 (`52390562037`) było zielone na head `11a12b6`, który zawiera `eb06b7b`.
 
 ### Okno i źródła
 
@@ -231,7 +232,7 @@ Lista dla osoby wchodzącej w projekt lub wracającej po przerwie. Kolejność: 
 
 ### Pokrycie grafu
 
-- Metodologia historycznego graphu: ręczny odczyt importów (fallback level 4); brak narzędzi automatycznych (pydeps, pyreverse nie zainstalowane). Pewność: niska-średnia. Krawędź S-32 została sprawdzona osobno w bieżącym working tree.
+- Metodologia historycznego graphu: ręczny odczyt importów (fallback level 4); brak narzędzi automatycznych (pydeps, pyreverse nie zainstalowane). Pewność: niska-średnia. Krawędź S-32 została sprawdzona osobno w working tree; kod jest w `eb06b7b` (merged `c2d87a8`).
 - Dynamiczne importy w `models.py` (`cryptography.fernet` w try/except przy ładowaniu modułu) — nie są intra-project edges, nie wpływają na graf.
 - Krawędzie type-only: Python w tym projekcie nie używa `import type` — nie dotyczy.
 - Cykli: brak (DAG zweryfikowany manualnie).

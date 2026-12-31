@@ -27,8 +27,8 @@ All commands used the sanitized local environment; tests used SQLite and mocks, 
 1. `DATABASE_URL='' MONITORED_DATABASE_URL='' SECRET_KEY='ci-secret-key-not-for-production' DEBUG='True' uv run python manage.py check` — passed; no issues.
 2. `DATABASE_URL='' MONITORED_DATABASE_URL='' SECRET_KEY='ci-secret-key-not-for-production' DEBUG='True' uv run python manage.py test monitor.tests.RuleEvaluationDomainTest --verbosity=2` — 8 tests passed.
 3. `DATABASE_URL='' MONITORED_DATABASE_URL='' SECRET_KEY='ci-secret-key-not-for-production' DEBUG='True' uv run python manage.py test monitor --parallel 4 --verbosity=1` — 370 tests ran, `OK (skipped=1)`.
-4. GitHub Actions CI on PR #1 (`52390562037`) — success; implementation commit `eb06b7b` included in merged `master` via `c2d87a8`.
+4. GitHub Actions CI on PR #1 (`52390562037`) — success on PR head `11a12b6`, which contains implementation commit `eb06b7b`; merged to `master` via `c2d87a8`.
 
 ## Revision and verification limits
 
-The implementation commit is `eb06b7b` (merged into `master` via `c2d87a8`, PR #1). Local checks and GitHub Actions CI are verified; independent human code review of S-32 remains an owner gate tracked in `context/certification/manual-checklist.md` and is not claimed as passed by this report.
+The implementation commit is `eb06b7b` (merged into `master` via `c2d87a8`, PR #1); this report was updated in `92d9549` to record the actual implementation SHA and current test evidence. Local checks and GitHub Actions CI are verified. Independent human code review was completed on 2026-12-31 ([issue #12 comment](https://github.com/JacekWysopal/data-pulse/issues/12#issuecomment-8253037391); verdict APPROVE WITH MINOR COMMENTS — documentation-only findings addressed in a follow-up commit).
