@@ -266,7 +266,7 @@ Isolation strategy for C2/C4: mock `psycopg2.connect` or use `unittest.mock.patc
 
 ## Targeted S-32 code-boundary update (2026-11-24)
 
-**Scope:** working-tree observation based on `819ba2738afb5688b8a695e355817cb4b72015a4`; S-32 changes are uncommitted. The historical Wide Scan graph/counts above are not recomputed by this targeted update.
+**Scope:** observation based on `819ba2738afb5688b8a695e355817cb4b72015a4`; S-32 changes were subsequently committed as `eb06b7b` (merged to `master` in `c2d87a8`). The historical Wide Scan graph/counts above are not recomputed by this targeted update.
 
 | From | To | Evidence | Classification |
 |---|---|---|---|

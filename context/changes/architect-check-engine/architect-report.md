@@ -31,4 +31,4 @@ All commands used the sanitized local environment; tests used SQLite and mocks, 
 
 ## Revision and verification limits
 
-The implementation commit is `eb06b7b` (merged into `master` via `c2d87a8`, PR #1). Local checks and GitHub Actions CI are verified; independent human code review of S-32 remains an owner gate tracked in `context/certification/manual-checklist.md` and is not claimed as passed by this report.
+The implementation commit is `eb06b7b` (merged into `master` via `c2d87a8`, PR #1); this report was updated in `92d9549` to record the actual implementation SHA and current test evidence. Local checks and GitHub Actions CI are verified; CI PR #1 (`52390562037`) ran on PR head `11a12b6`, which contains `eb06b7b`. Independent human code review was completed on 2026-12-31 ([issue #12 comment](https://github.com/JacekWysopal/data-pulse/issues/12#issuecomment-8253037391); verdict APPROVE WITH MINOR COMMENTS — documentation-only findings addressed in a follow-up commit).

@@ -132,6 +132,25 @@ class ConnectionModelTest(TestCase):
         self.assertIn('production', str(conn))
         self.assertIn('PostgreSQL', str(conn))
 
+    def test_masked_url_redacts_urls_without_authority(self):
+        fake_value = 'short-secret'
+        urls = [
+            f'user:{fake_value}@host/db',
+            f'postgres:password={fake_value}',
+            f'postgresql:///db password={fake_value}',
+            f'postgresql:///db?password={fake_value}',
+        ]
+
+        for index, url in enumerate(urls):
+            with self.subTest(url=url):
+                conn = make_connection(
+                    name=f'no_authority_{index}',
+                    url=url,
+                    user=self.user,
+                )
+                self.assertNotIn(fake_value, conn.masked_url)
+                self.assertEqual(conn.masked_url, '***')
+
 
 class RuleModelTest(TestCase):
 

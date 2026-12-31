@@ -75,8 +75,11 @@ class Connection(models.Model):
         try:
             from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
             parsed = urlparse(url)
-            if not parsed.scheme:
-                # psycopg2 accepts keyword/value DSNs as well as URLs; hide unknown forms entirely.
+            if not parsed.scheme or not parsed.netloc:
+                # psycopg2 accepts keyword/value DSNs as well as URLs. Forms without
+                # an authority component (e.g. "user:pass@host/db" or
+                # "postgresql:///db password=secret") cannot be masked field-by-field;
+                # hide unknown forms entirely.
                 return '***'
             masked_netloc = parsed.netloc
             userinfo, separator, host = parsed.netloc.rpartition('@')

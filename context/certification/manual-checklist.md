@@ -13,7 +13,7 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 
 - [x] PR-y S-31/S-32 zmergowane; CI przechodzi z root repozytorium (PR #1, #2, #3, #5; m.in. run `52515947965`).
 - [x] Po dodaniu testu izolacji uruchomiono CI na PR; wyniki zielone (PR #1/#2/#3/#5).
-- [ ] Zapewnij niezależny code review zmian S-31; zapisz link do review lub PR.
+- [x] Zapewnij niezależny code review zmian S-31: [komentarz MarcinKaka w issue #11](https://github.com/JacekWysopal/data-pulse/issues/11#issuecomment-8253204859) — **APPROVE WITH MINOR COMMENTS** (2026-12-31); drobne uwagi nieblokujące wdrożone w PR #14.
 
 ## Builder — dependency audit follow-up
 
@@ -23,11 +23,11 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 
 - [x] Właściciel potwierdził działającą aplikację Render i wykonał ręczny smoke test (2026-12-29).
 - [x] Smoke test wykonany: logowanie, `/signup/`, utworzenie reguły, „Run all”, historia wyniku — działa (właściciel, 2026-12-29).
-- [ ] Zrób zrzuty ekranu bez URL-i baz, sekretów, danych produkcyjnych i danych innych użytkowników.
+- [x] Zrzuty Buildera bez URL-i baz, sekretów, danych produkcyjnych i innych użytkowników: `context/certification/evidence/screenshots/builder-01-login.png`, `builder-02-rule-run-all.png`, `builder-03-history.png` (sprawdzone 2026-12-31; dodane w PR #14).
 
 ## Architect — review i revision (S-32)
 
-- [ ] Po uzyskaniu zgody na commit/PR zapewnij niezależny review człowieka. AI review wykrył jedną drobną niespójność okien historycznej mapy i nie zastępuje wymaganej weryfikacji człowieka.
+- [x] Po uzyskaniu zgody na commit/PR zapewnij niezależny review człowieka: [komentarz SebastianLat999 w issue #12](https://github.com/JacekWysopal/data-pulse/issues/12#issuecomment-8253037391) — **APPROVE WITH MINOR COMMENTS** (2026-12-31); uwagi dokumentacyjne wdrożone w PR #14. AI review nie zastępuje tej weryfikacji.
 - [x] Zweryfikowano obecność mapy, notatek domenowych i raportu w `HEAD`: implementacja `eb06b7b`, raport zaktualizowany w `92d9549`; mapa `context/map/repo-map.md`, notatki `context/domain/`, raport `context/changes/architect-check-engine/architect-report.md`.
 - [x] CI na PR dla S-32 zielone (PR #1/#3; testy `monitor`: 370, `OK (skipped=1)`).
 
@@ -54,10 +54,10 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 
 ## Pakiet dowodów i zgłoszenie
 
-> S-32 jest zmergowany w `eb06b7b` (PR #1) z zaktualizowanym raportem i mapą; S-33 działa live na `master` (`5218be2`, PR #9 `ce55ef8`). Rejestr dowodów uzupełniono o znane linki; brakuje URL aplikacji, screenów oraz prawdziwych, niezależnych human review S-31/S-32.
+> S-32 jest zmergowany w `eb06b7b` (PR #1) z zaktualizowanym raportem i mapą; S-33 działa live na `master` (`5218be2`, PR #9 `ce55ef8`). Rejestr dowodów zawiera URL aplikacji, screeny Buildera oraz linki do obu niezależnych human review S-31/S-32 (2026-12-31); brakuje screenów Championa, potwierdzenia w portalu i wysłania formularza.
 
-- [x] SHA commitów, wyniki testów i README zebrane: S-32 `eb06b7b` (raport `92d9549`), Champion `5218be2`/`ce55ef8`; testy `monitor` 370 `OK (skipped=1)`; README i test plan w repo.
-- [ ] Link do działającej aplikacji Render — wklej do rejestru dowodów poniżej.
+- [x] SHA commitów, wyniki testów i README zebrane: S-32 `eb06b7b` (raport `92d9549`), Champion `5218be2`/`ce55ef8`; testy `monitor` 371 `OK (skipped=1)` po teście regresyjnym PR #14 (pierwotnie 370); README i test plan w repo.
+- [x] Link do działającej aplikacji Render — wpisany do rejestru dowodów poniżej.
 - [x] Mapa repozytorium, notatki domenowe Architecta i raport ≤ 2 strony dołączone: `context/map/repo-map.md`, `context/domain/`, `context/changes/architect-check-engine/architect-report.md`.
 - [ ] Dołącz screeny z PR-a AI review: komentarz, werdykt, etykietę i wymagany check (linki do PR #6/#7/#8 są w rejestrze poniżej; brakuje zrzutów).
 - [ ] Sprawdź, że żaden dowód nie zawiera sekretów ani produkcyjnych connection stringów.
@@ -68,11 +68,12 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 | Obszar | Link / ścieżka dowodu | Zweryfikowane |
 |---|---|---|
 | Builder — działająca aplikacja | https://data-pulse-cwij.onrender.com | ☑ |
-| Builder — testy i test plan | `context/foundation/test-plan.md`, `README.md`; 370 testów `OK (skipped=1)`; CI run `52515947965` | ☑ |
-| Builder — niezależny human review | issue #11: https://github.com/JacekWysopal/data-pulse/issues/11 ; guide: `context/changes/builder-test-readiness/reviews/human-review-guide.md` (wklej link do komentarza) | ☐ |
+| Builder — screeny (bez sekretów) | `context/certification/evidence/screenshots/builder-01-login.png`, `builder-02-rule-run-all.png`, `builder-03-history.png` (sprawdzone: brak sekretów/connection stringów) | ☑ |
+| Builder — testy i test plan | `context/foundation/test-plan.md`, `README.md`; 371 testów `OK (skipped=1)` po PR #14 (pierwotnie 370); CI zielone na PR #1/#2/#3/#5 i PR #14 | ☑ |
+| Builder — niezależny human review | [MarcinKaka — issue #11](https://github.com/JacekWysopal/data-pulse/issues/11#issuecomment-8253204859) — APPROVE WITH MINOR COMMENTS (uwagi nieblokujące; poprawki w PR #14); zapis: `context/changes/builder-test-readiness/reviews/human-review.md` | ☑ |
 | Architect — mapa i notatki domenowe | `context/map/repo-map.md`, `context/domain/monitoring-bounded-context.md`, `context/domain/check-evaluation.md` | ☑ |
 | Architect — raport ≤ 2 strony | `context/changes/architect-check-engine/architect-report.md` (impl. `eb06b7b`) | ☑ |
-| Architect — niezależny human review | issue #12: https://github.com/JacekWysopal/data-pulse/issues/12 ; guide: `context/changes/architect-check-engine/reviews/human-review-guide.md` (wklej link do komentarza) | ☐ |
+| Architect — niezależny human review | [SebastianLat999 — issue #12](https://github.com/JacekWysopal/data-pulse/issues/12#issuecomment-8253037391) — APPROVE WITH MINOR COMMENTS (uwagi dokumentacyjne; poprawki w PR #14); zapis: `context/changes/architect-check-engine/reviews/human-review.md` | ☑ |
 | Champion — testowy PR i werdykt | PR #6 pass (`52542195791`, `ai-cr:passed`), PR #7 fail (`52542957441`, `ai-cr:failed`), PR #8 fail-closed (`52543640274`) | ☑ |
 | Champion — wymagany check w branch protection | `master` → required status check `AI Code Review` | ☑ |
 | Champion — screeny (bez sekretów) | zapisz w `context/certification/evidence/screenshots/` (patrz README) lub wklej link zewnętrzny; PR #6/#7, Environment, branch protection | ☐ |

@@ -8,6 +8,8 @@ checkpoint:
   quality_check_status: accepted
 ---
 
+> **Uwaga (2026-12-31):** to historyczny zapis fazy greenfield (checkpoint phase 6). Aktualny stan aplikacji — Django 6 z logowaniem użytkowników i izolacją danych per konto, baza aplikacji PostgreSQL/Neon lub SQLite, monitorowana baza PostgreSQL, scheduler `run_scheduled` i wdrożenie na Render — opisują `README.md`, `context/foundation/prd.md`, `context/foundation/tech-stack.md` i `context/foundation/test-plan.md`. Wzmianki o Streamlit i braku uwierzytelniania poniżej są nieaktualne.
+
 ## Vision & Problem Statement
 
 **Pain:** Osoby pracujące z danymi (BI developerzy, data engineerzy) nie mają szybkiego, prostego sposobu na weryfikację, czy dane w ich tabelach PostgreSQL są aktualne i kompletne. Odkrycie problemu z jakością danych następuje zbyt późno — po tym jak błędne dane trafią do raportów lub dashboardów.
