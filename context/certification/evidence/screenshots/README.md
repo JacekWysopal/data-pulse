@@ -21,11 +21,11 @@ Builder (S-31):
 - `builder-02-rule-run-all.png` — utworzona reguła + „Run all”
 - `builder-03-history.png` — historia wyniku reguły
 
-Champion (S-33) — wymagane przez kurs M5L2-L3:
+Champion (S-33) — wymagane przez kurs M5L2-L3 (stan 2026-12-31: wszystkie 3 dodane i sprawdzone):
 
 - `champion-01-pr6-pass-comment-label.png` — PR #6: komentarz code review od agenta i label `ai-cr:passed` (działanie na PR)
-- `champion-06-pipeline-jobs.png` — **do zrobienia:** widok pipeline'u z widocznymi jobami (np. Actions run `52542195791`: `resolve`, `review`, `publish`)
-- `champion-07-review-job-logs.png` — **do zrobienia:** logi joba podczas code review (np. job `162562719577`, krok `Run AI reviewer` / `Upload structured AI review result`; `api-key` musi być widoczne jako `***`)
+- `champion-06-pipeline-jobs.png` — widok pipeline'u z widocznymi jobami (`resolve`, `review`, `publish`) na Actions run #22 dla PR #6
+- `champion-07-review-job-logs.png` — logi joba `review` podczas code review (`Run AI reviewer` + `Upload structured AI review result`; bez wartości sekretów)
 
 Champion (S-33) — dodatkowe dowody (nie zaszkodzą, warto dołączyć):
 

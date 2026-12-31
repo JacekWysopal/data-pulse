@@ -57,8 +57,8 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 - [x] Po konfiguracji Environment ustawiono repository variable `AI_REVIEW_ENABLED=true`; testowe PR-y #6/#7/#8 automatycznie uruchomiły `AI Code Review` przez `workflow_run`.
 - [x] Zachowano linki do PR-a, komentarza agenta i status checka: PR #6 (pass, `ai-cr:passed`, run `52542195791`), PR #7 (fail, `ai-cr:failed`, run `52542957441`); zrzuty/logi do rejestru dowodów mają być zredagowane z sekretów.
 - [x] Zrzuty ekranu z PR #6/#7/#8 i ustawień Environment/branch protection bez sekretów dołączone do rejestru dowodów: `champion-01-pr6-pass-comment-label.png`, `champion-02-pr7-fail-comment-label.png`, `champion-03-pr8-fail-closed.png`, `champion-04-environment-ai-review.png`, `champion-05-branch-protection.png` (sprawdzone 2026-12-31; sekret tylko jako nazwa, bez wartości).
-- [ ] Zrzut: **widok pipeline'u z co najmniej jednym widocznym jobem** (wymagane przez kurs M5L2-L3) — np. https://github.com/JacekWysopal/data-pulse/actions/runs/52542195791 (`resolve`, `review`, `publish`); zapisz jako `champion-06-pipeline-jobs.png`.
-- [ ] Zrzut: **logi z pipeline'u/joba podczas code review** (wymagane przez kurs M5L2-L3) — np. https://github.com/JacekWysopal/data-pulse/actions/runs/52542195791/job/162562719577 (rozwiń `Prepare and validate current PR input` / `Run AI reviewer` / `Upload structured AI review result`; `api-key` musi być widoczne jako `***`); zapisz jako `champion-07-review-job-logs.png`.
+- [x] Zrzut: **widok pipeline'u z co najmniej jednym widocznym jobem** (wymagane przez kurs M5L2-L3) — `champion-06-pipeline-jobs.png` (Actions run #22: `resolve`, `review`, `publish` zielone; sprawdzone, brak sekretów).
+- [x] Zrzut: **logi z pipeline'u/joba podczas code review** (wymagane przez kurs M5L2-L3) — `champion-07-review-job-logs.png` (job `review`: `Run AI reviewer` + `Upload structured AI review result`; sprawdzone, brak wartości sekretów).
 - [x] Negatywny test PR #7 (celowo niebezpieczne SQL injection): `fail`, czerwony check `AI Code Review`, label `ai-cr:failed`; PR pozostaje niezmergowany.
 - [x] Fail-closed: testy jednostkowe pokrywają błąd joba recenzji, brak/błędny artefakt i zmianę head (brak statusu na starym SHA); live PR #8 (zakazana ścieżka `.env.example`) — review failed, publish ustawił `failure` na bieżącym head (run `52543640274`).
 - [x] Branch protection na `master` wymaga commit-status context `AI Code Review` (zweryfikowane przez API GitHuba).
@@ -66,14 +66,14 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 
 ## Pakiet dowodów i zgłoszenie
 
-> S-32 jest zmergowany w `eb06b7b` (PR #1) z zaktualizowanym raportem i mapą; S-33 działa live na `master` (`5218be2`, PR #9 `ce55ef8`). Rejestr dowodów jest prawie kompletny: brakuje **2 wymaganych zrzutów Championa** według zasad kursu (widok pipeline'u z jobami + logi joba review). Po ich dodaniu: sprawdź brak sekretów, wyślij **oba formularze** (Builder + Architect/Champion) w Terminie 3 do 2027-01-10 23:59, wybierając 3 odznaki.
+> S-32 jest zmergowany w `eb06b7b` (PR #1) z zaktualizowanym raportem i mapą; S-33 działa live na `master` (`5218be2`, PR #9 `ce55ef8`). Rejestr dowodów jest **kompletny** (10 zrzutów, URL, testy, raport/artefakty, human review). Pozostało wyłącznie wysłanie **obu formularzy** (Builder + Architect/Champion) w Terminie 3 do **2027-01-10 23:59**, z wybraniem 3 odznak.
 
 - [x] SHA commitów, wyniki testów i README zebrane: S-32 `eb06b7b` (raport `92d9549`), Champion `5218be2`/`ce55ef8`; testy `monitor` 371 `OK (skipped=1)` po teście regresyjnym PR #14 (pierwotnie 370); README i test plan w repo.
 - [x] Link do działającej aplikacji Render — wpisany do rejestru dowodów poniżej.
 - [x] Mapa repozytorium, notatki domenowe Architecta i raport ≤ 2 strony dołączone: `context/map/repo-map.md`, `context/domain/`, `context/changes/architect-check-engine/architect-report.md`.
 - [x] Screeny PR #6/#7/#8 (komentarz, werdykt, etykieta, checki) oraz Environment/branch protection dołączone: `champion-01`…`champion-05`.
-- [ ] Dołącz wymagane przez kurs screeny Championa: **widok pipeline'u z jobami** (`champion-06-pipeline-jobs.png`) i **logi joba review** (`champion-07-review-job-logs.png`).
-- [ ] Sprawdź, że żaden dowód nie zawiera sekretów ani produkcyjnych connection stringów — 8 dotychczasowych zrzutów sprawdzone (2026-12-31); powtórz po dodaniu `champion-06`/`champion-07` (szczególnie logi: `api-key` tylko jako `***`).
+- [x] Dołącz wymagane przez kurs screeny Championa: **widok pipeline'u z jobami** (`champion-06-pipeline-jobs.png`) i **logi joba review** (`champion-07-review-job-logs.png`).
+- [x] Sprawdź, że żaden dowód nie zawiera sekretów ani produkcyjnych connection stringów — wszystkie 10 zrzutów sprawdzone wizualnie (2026-12-31); w logach brak wartości `api-key`, w Environment tylko nazwa sekretu.
 - [ ] Wyślij **oba formularze** (10xBuilder oraz 10xArchitect/10xChampion) w Terminie 3 do **2027-01-10 23:59**; w formularzu dodatkowym wybierz Architect i/lub Champion.
 
 ## Rejestr dowodów (uzupełnić przed wysłaniem)
@@ -90,7 +90,7 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 | Champion — testowy PR i werdykt | PR #6 pass (`52542195791`, `ai-cr:passed`), PR #7 fail (`52542957441`, `ai-cr:failed`), PR #8 fail-closed (`52543640274`) | ☑ |
 | Champion — wymagany check w branch protection | `master` → required status check `AI Code Review` | ☑ |
 | Champion — screeny PR (komentarz/label/check) | `champion-01-pr6-pass-comment-label.png`, `champion-02-pr7-fail-comment-label.png`, `champion-03-pr8-fail-closed.png` (sprawdzone bez sekretów) | ☑ |
-| Champion — widok pipeline'u z jobami (wymagany) | brak — zrób z https://github.com/JacekWysopal/data-pulse/actions/runs/52542195791 (job `resolve`/`review`/`publish`), zapisz `champion-06-pipeline-jobs.png` | ☐ |
-| Champion — logi joba review (wymagany) | brak — zrób z https://github.com/JacekWysopal/data-pulse/actions/runs/52542195791/job/162562719577 (`api-key` tylko `***`), zapisz `champion-07-review-job-logs.png` | ☐ |
+| Champion — widok pipeline'u z jobami (wymagany) | `context/certification/evidence/screenshots/champion-06-pipeline-jobs.png` (run #22, joby `resolve`/`review`/`publish`; sprawdzone bez sekretów) | ☑ |
+| Champion — logi joba review (wymagany) | `context/certification/evidence/screenshots/champion-07-review-job-logs.png` (job `review`: `Run AI reviewer` + upload wyniku; sprawdzone bez sekretów) | ☑ |
 | Champion — Environment i branch protection (dodatkowe) | `champion-04-environment-ai-review.png`, `champion-05-branch-protection.png` (sprawdzone bez sekretów) | ☑ |
 | Formularze — Builder + Architect/Champion w Terminie 3 | Termin 3 do 2027-01-10 23:59; dwa osobne formularze, wszystkie 3 odznaki w jednym oknie | ☐ |
