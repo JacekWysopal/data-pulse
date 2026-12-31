@@ -30,4 +30,4 @@ Przygotować DataPulse do jednego kompletnego zgłoszenia obejmującego 10xBuild
 - SQL oraz otwieranie połączeń do monitorowanych baz pozostają w `monitor/services.py`, zgodnie z `AGENTS.md`. Nowa domenowa funkcja ma być czysta i bez zależności od Django/driverów.
 - Nie planuje się migracji schematu ani nowych zależności runtime.
 - Niezaufany PR może uruchamiać wyłącznie read-only CI przez `pull_request`; uprzywilejowany recenzent działa w zaufanym `workflow_run`, nie w `pull_request_target`. Żaden job z kluczem API ani uprawnieniami zapisu nie może checkoutować ani wykonywać kodu PR-a.
-- Datę zgłoszenia trzeba potwierdzić na oficjalnej stronie kursu; nie umieszczamy jej jako założenia blokującego implementację.
+- Termin zgłoszenia potwierdzony z komunikatu kursu (2026-12-31): **Termin 3 — 10 stycznia 2027, 23:59** (ostateczny). Formularz 10xBuilder i formularz 10xArchitect/10xChampion są osobne; oba trzeba złożyć w tym samym oknie terminowym (mogą być wysłane w różnym dniu tego okna, byle przed 2027-01-10 23:59).

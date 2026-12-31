@@ -1,34 +1,38 @@
 # Architect Report — S-32: Check Evaluation Boundary
 
-**Status:** implemented and merged. Implementation commit `eb06b7b`, merged to `master` in `c2d87a8` (repo `JacekWysopal/data-pulse`). This report covers the implemented boundary and verified test evidence.
+**Status:** implemented and merged. Implementation commit `eb06b7b`, merged to `master` in `c2d87a8` (repo `JacekWysopal/data-pulse`).  
+**Forma:** zwięzły two-pager złożony z czterech artefaktów modułu 4; autor potrafi obronić każdą decyzję i ograniczenie poniżej.
 
-## Boundary and design decision
+## 1. Mapa repozytorium (L2)
 
-Before S-32, `monitor/services.py` both acquired monitored-database measurements and interpreted them as pass/fail: custom SQL result normalization and volume/freshness threshold decisions lived beside SQL execution, cursor handling, connection lifecycle, sampling, persistence, and notifications. Moving I/O would violate the repository boundary. The chosen bounded context is therefore only the pure policy that evaluates already-measured values.
+[`context/map/repo-map.md`](../../map/repo-map.md) pokazuje główne możliwości produktu i granice modułów. Historyczny Wide Scan wskazywał C2 (`monitor/services.py`, uruchamianie sprawdzeń) oraz P2 (modele/migracje) jako strefy ryzyka; te metryki są oznaczone jako historyczne i nie zostały przeliczone.
 
-| Before | After |
-|---|---|
-| `monitor/services.py` executed SQL and made inline threshold/false-like decisions. | `monitor/services.py` still owns SQL, drivers, connections, error/status mapping, result persistence, and notification orchestration; it delegates only the decisions to `monitor/domain/check_evaluation.py`. |
+Ukierunkowana aktualizacja S-32 dodała krawędź zależności C2 → D1: `monitor/services.py` importuje i wywołuje czyste predykaty z nowego `monitor/domain/check_evaluation.py`. `monitor/views.py` pozostaje wspólnym wejściem HTTP, a mapowanie na kod i ograniczenia są opisane w [`evidence/3-structure.md`](../../map/evidence/3-structure.md). Mapa odnotowuje faktyczny stan: implementacja `eb06b7b` (merged `c2d87a8`), obecna w `HEAD`.
 
-The domain module exposes `volume_rule_fails(...)` and `custom_sql_fails(...)`. It imports only `decimal.Decimal` from the standard library and contains no Django, model, SQL, driver, cursor, or connection code. The boundary and invariants are documented in [`context/domain/check-evaluation.md`](../../domain/check-evaluation.md) and [`context/domain/monitoring-bounded-context.md`](../../domain/monitoring-bounded-context.md).
+## 2. Research wybranego ficzera (L3)
 
-## Invariants and scope
+[`research.md`](research.md) analizuje przepływ oceny reguł przed zmianą: `_check_rule()` wybiera custom SQL albo volume/freshness, `_check_custom_sql()` i `_check_volume_freshness()` wykonują zapytania i jednocześnie interpretują wyniki, a `preview_rule()` oraz ścieżki uruchomień (`run_single_rule`, `run_checks_for_user`, `run_all_checks`, scheduler) korzystają z tych samych predykatów.
 
-- A row count equal to its configured minimum passes; an age equal to its configured maximum passes. Missing age with an active maximum fails.
-- Either configured volume or freshness failure causes the combined rule to fail. No custom-SQL row and the existing normalized false-like values fail.
-- Freshness compares the raw numeric measurement, including `Decimal`, before converting the existing presentation/result field to `float`; a regression test protects a value just above the threshold.
-- User-triggered runs remain scoped through `run_checks_for_user(user)`. The scheduled command globally selects due rules and calls `run_single_rule(rule)`. `run_all_checks()` remains a separate service entrypoint; these orchestration paths were not consolidated.
-- No SQL, connection code, endpoint, model, migration, dependency, or public service result contract was moved or added. No performance improvement is claimed or measured.
+Research identyfikuje ograniczenia z `AGENTS.md` (SQL i połączenia do monitorowanej bazy pozostają w `monitor/services.py`), istniejące testy charakterystyki oraz ryzyka: równość progów, brak wieku przy aktywnym limicie, brak wiersza custom SQL i wartości false-like, `Decimal` przed konwersją na `float`. Wniosek: najmniejszy bezpieczny seam to wydzielenie wyłącznie czystych decyzji o wyniku, bez przenoszenia I/O.
 
-## Verification evidence
+## 3. Plan refaktoryzacji (L4)
 
-All commands used the sanitized local environment; tests used SQLite and mocks, not a real monitored database.
+[`plan.md`](plan.md) (skrót: [`plan-brief.md`](plan-brief.md)) dzieli zmianę na dwie fazy:
 
-1. `DATABASE_URL='' MONITORED_DATABASE_URL='' SECRET_KEY='ci-secret-key-not-for-production' DEBUG='True' uv run python manage.py check` — passed; no issues.
-2. `DATABASE_URL='' MONITORED_DATABASE_URL='' SECRET_KEY='ci-secret-key-not-for-production' DEBUG='True' uv run python manage.py test monitor.tests.RuleEvaluationDomainTest --verbosity=2` — 8 tests passed.
-3. `DATABASE_URL='' MONITORED_DATABASE_URL='' SECRET_KEY='ci-secret-key-not-for-production' DEBUG='True' uv run python manage.py test monitor --parallel 4 --verbosity=1` — 370 tests ran, `OK (skipped=1)`.
-4. GitHub Actions CI on PR #1 (`52390562037`) — success; implementation commit `eb06b7b` included in merged `master` via `c2d87a8`.
+1. **Charakteryzacja i ekstrakcja** — najpierw testy granic `RuleEvaluationDomainTest`, potem `monitor/domain/check_evaluation.py` z `volume_rule_fails(...)` i `custom_sql_fails(...)`; `monitor/services.py` deleguje wyłącznie decyzje i zachowuje SQL, kursory, połączenia, błędy, próbkowanie, persystencję oraz powiadomienia.
+2. **Artefakty domenowe** — aktualizacja mapy, notatki `context/domain/` i ten raport; bez migracji, nowych zależności, zmian endpointów/UI ani zmian kontraktu wyników.
 
-## Revision and verification limits
+Zakres świadomie wyklucza przenoszenie SQL/połączeń, konsolidację orkiestratorów i przepisywanie `services.py`. Kryteria weryfikacji obejmują testy jednostkowe domeny, pełny zestaw `monitor` i ręczne potwierdzenie granicy domenowej.
 
-The implementation commit is `eb06b7b` (merged into `master` via `c2d87a8`, PR #1); this report was updated in `92d9549` to record the actual implementation SHA and current test evidence. Local checks and GitHub Actions CI are verified; CI PR #1 (`52390562037`) ran on PR head `11a12b6`, which contains `eb06b7b`. Independent human code review was completed on 2026-12-31 ([issue #12 comment](https://github.com/JacekWysopal/data-pulse/issues/12#issuecomment-8253037391); verdict APPROVE WITH MINOR COMMENTS — documentation-only findings addressed in a follow-up commit).
+## 4. Notatki o domenie (L5)
+
+[`monitoring-bounded-context.md`](../../domain/monitoring-bounded-context.md) opisuje odpowiedzialność kontekstu: użytkownik definiuje własne reguły i połączenia, aplikacja przechowuje historię, a monitorowana baza jest zewnętrznym źródłem danych. Rozróżnia uruchomienia użytkownika (`run_checks_for_user`, zakres właściciela), pojedynczej reguły, globalny scheduler (`run_scheduled`) oraz osobną, nieograniczoną usługę `run_all_checks()`.
+
+[`check-evaluation.md`](../../domain/check-evaluation.md) definiuje pojęcia i niezmienniki czystej polityki: minimalny count jest spełniony przy równości, wiek równy maksimum przechodzi, brak wieku przy ustawionym limicie oznacza FAIL, brak wiersza custom SQL i wartości false-like oznaczają FAIL, a `Decimal` jest porównywany przed konwersją do `float`. Domena nie importuje Django, modeli ani sterowników DB; mapowanie statusów `OK`/`FAIL`/`ERROR`, persystencja i powiadomienia pozostają w `monitor/services.py`.
+
+## Weryfikacja i ograniczenia
+
+- `RuleEvaluationDomainTest`: 8 testów granic bez bazy; pełny zestaw `monitor`: **370 testów** w momencie implementacji (`OK (skipped=1)`; obecnie **371** po teście regresyjnym z PR #14); `manage.py check` bez zastrzeżeń. Testy używają SQLite i mocków, nie łączą się z monitorowaną bazą.
+- GitHub Actions CI na PR #1 (`52390562037`): sukces na head `11a12b6`, który zawiera implementację `eb06b7b`; merge do `master` w `c2d87a8`. Raport zaktualizowany w `92d9549`.
+- Niezależny human review zakończony 2026-12-31: [komentarz w issue #12](https://github.com/JacekWysopal/data-pulse/issues/12#issuecomment-8253037391), werdykt **APPROVE WITH MINOR COMMENTS**; uwagi dokumentacyjne wdrożone w PR #14.
+- Brak deklaracji poprawy wydajności; historyczne metryki mapy nie są przeliczane; żadne SQL, połączenie, endpoint, model, migracja ani zależność nie zostały przeniesione lub dodane.

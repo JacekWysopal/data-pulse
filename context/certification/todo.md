@@ -34,6 +34,8 @@
 - [x] **[KOD]** Branch protection na `master`: wymagany check `AI Code Review`.
 - [x] **[KOD]** Sprawdzony brak wycieku sekretów w logach/artefaktach/komentarzach (0 dopasowań dla wzorców sekretów).
 - [x] **[TY]** Screeny PR #6/#7/#8, Environment i branch protection (bez sekretów) do rejestru dowodów — `champion-01-pr6-pass-comment-label.png` … `champion-05-branch-protection.png` w `context/certification/evidence/screenshots/` (PR #15; sprawdzone wizualnie 2026-12-31).
+- [ ] **[TY]** Zrzut widoku pipeline'u z co najmniej jednym widocznym jobem (wymagane przez kurs M5L2-L3) — np. Actions run `52542195791`, zapisz `champion-06-pipeline-jobs.png`.
+- [ ] **[TY]** Zrzut logów joba podczas code review (wymagane przez kurs M5L2-L3) — np. job `162562719577`, `api-key` tylko jako `***`, zapisz `champion-07-review-job-logs.png`.
 
 ## Etap 4 — Baza testowa Neon (zamknięty ręcznie w UI)
 - [x] **[TY]** Utworzyć drugą bazę/projekt Neon (monitored DB) — zrobione.
@@ -45,10 +47,10 @@
 ## Etap 5 — Porządki i zgłoszenie
 - [x] **[KOD]** Zaktualizować nieaktualne statusy: `rule-tags`, `trend-sparklines`, roadmapa M-06→done, S-31/S-32→implemented, wzmianki o Supabase w roadmapie (M-01 oznaczone historycznie).
 - [x] **[KOD]** Zaktualizować `context/certification/README.md` i `manual-checklist.md` (stan po commitach).
-- [ ] **[TY]** Potwierdzić kryteria i termin w portalu kursu; możliwość zgłoszenia 3 odznak razem.
-- [x] **[TY]** Uzupełnić rejestr dowodów: URL Render, 8 zrzutów (Builder + Champion), testy, mapa/raport Architecta i linki do niezależnych human review S-31/S-32 są wpisane (PR #15).
-- [x] **[TY]** Sprawdzić brak sekretów w dowodach — przegląd wizualny 8 zrzutów, komentarzy human review i rejestru; brak wartości sekretów/connection stringów (2026-12-31).
-- [ ] **[TY]** Wysłać formularz: wszystkie 3 odznaki w jednym oknie.
+- [x] **[TY]** Potwierdzone z komunikatu kursu: Termin 3 = 2027-01-10 23:59 (ostateczny); 3 odznaki można uzyskać w Terminie 3; formularze są dwa osobne (Builder + Architect/Champion) i oba w tym samym oknie terminowym.
+- [ ] **[TY]** Uzupełnić rejestr dowodów o 2 wymagane screeny Championa: widok pipeline'u z jobami + logi joba review (`champion-06`, `champion-07`); reszta (URL Render, 8 zrzutów, testy, raport, human review) wpisana.
+- [ ] **[TY]** Sprawdzić brak sekretów po dodaniu 2 nowych zrzutów (dotychczasowe 8 sprawdzone wizualnie 2026-12-31; w logach `api-key` tylko `***`).
+- [ ] **[TY]** Wysłać **oba formularze** (10xBuilder i 10xArchitect/10xChampion) do 2027-01-10 23:59, zaznaczając 3 odznaki; oba w jednym oknie terminowym.
 
 ## Postęp prac agenta
 - 2026-12-28: Etap 1 (pip-audit clean, 370 testów OK, plan Builder domknięty) i Etap 2 (raport Architecta z SHA) — `92d9549` na `dev`; PR #3 otwarty.
@@ -61,3 +63,4 @@
 - 2026-12-29: PR #9 zmergowany (`ce55ef8`); Etap 0 domknięty przez właściciela (Render smoke/cron OK, admin i build command posprzątane, hasło Neon zrotowane) → `neon-migration` status `implemented`; Etap 4 zamknięty ręcznie w UI (druga baza, seed SQL, Connection, reguły OK/FAIL). Pozostały tylko bramki właściciela: screeny/rejestr dowodów, prawdziwe human review S-31/S-32, portal i wysłanie 3 odznak.
 - 2026-12-31: niezależne human review gotowe — MarcinKaka (S-31, issue #11) i SebastianLat999 (S-32, issue #12), oba APPROVE WITH MINOR COMMENTS; linki wpisane do rejestru. Drobne uwagi wdrożone w PR #14 (`masked_url` dla URL-i bez authority → `***` + test regresyjny, `deploy.yml` `permissions: {}`, aktualizacja shape-notes/repo-map/evidence/raportu). Pozostały: screeny, potwierdzenie w portalu i wysłanie formularza.
 - 2026-12-31: PR #14 zmergowany (`1dbce85`); dodane i sprawdzone 5 zrzutów Championa (PR #6/#7/#8, Environment, branch protection) oraz zaktualizowany rejestr dowodów (PR #15). Wszystkie 8 zrzutów bez sekretów. Pozostały wyłącznie czynności właściciela w portalu kursu i wysłanie formularza.
+- 2026-12-31: audyt względem oficjalnych zasad kursu (Builder/Architect/Champion): potwierdzony Termin 3 = 2027-01-10 23:59 i **dwa osobne formularze** (Builder + Architect/Champion, oba w tym samym oknie); `architect-report.md` rozszerzony do two-pagera z 4 artefaktów (mapa, research, plan refaktoryzacji, notatki domeny — screenshoty Architecta nie są wymagane); wykryte 2 brakujące wymagane zrzuty Championa: widok pipeline'u z jobami (`champion-06`) i logi joba review (`champion-07`).
