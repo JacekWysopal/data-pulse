@@ -46,7 +46,7 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 - [x] Utworzono GitHub Environment `ai-review` z allowlistą `master` (custom branch policy) i sekretem `ALIBABA_TOKEN_PLAN_API_KEY` dodanym bezpośrednio w GitHub przez właściciela (bez wartości w repo/Chatcie).
 - [x] Po konfiguracji Environment ustawiono repository variable `AI_REVIEW_ENABLED=true`; testowe PR-y #6/#7/#8 automatycznie uruchomiły `AI Code Review` przez `workflow_run`.
 - [x] Zachowano linki do PR-a, komentarza agenta i status checka: PR #6 (pass, `ai-cr:passed`, run `52542195791`), PR #7 (fail, `ai-cr:failed`, run `52542957441`); zrzuty/logi do rejestru dowodów mają być zredagowane z sekretów.
-- [ ] Zrzuty ekranu z PR #6/#7 i ustawień Environment/branch protection bez sekretów dołącz do rejestru dowodów.
+- [x] Zrzuty ekranu z PR #6/#7/#8 i ustawień Environment/branch protection bez sekretów dołączone do rejestru dowodów: `champion-01-pr6-pass-comment-label.png`, `champion-02-pr7-fail-comment-label.png`, `champion-03-pr8-fail-closed.png`, `champion-04-environment-ai-review.png`, `champion-05-branch-protection.png` (sprawdzone 2026-12-31; sekret tylko jako nazwa, bez wartości).
 - [x] Negatywny test PR #7 (celowo niebezpieczne SQL injection): `fail`, czerwony check `AI Code Review`, label `ai-cr:failed`; PR pozostaje niezmergowany.
 - [x] Fail-closed: testy jednostkowe pokrywają błąd joba recenzji, brak/błędny artefakt i zmianę head (brak statusu na starym SHA); live PR #8 (zakazana ścieżka `.env.example`) — review failed, publish ustawił `failure` na bieżącym head (run `52543640274`).
 - [x] Branch protection na `master` wymaga commit-status context `AI Code Review` (zweryfikowane przez API GitHuba).
@@ -54,13 +54,13 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 
 ## Pakiet dowodów i zgłoszenie
 
-> S-32 jest zmergowany w `eb06b7b` (PR #1) z zaktualizowanym raportem i mapą; S-33 działa live na `master` (`5218be2`, PR #9 `ce55ef8`). Rejestr dowodów zawiera URL aplikacji, screeny Buildera oraz linki do obu niezależnych human review S-31/S-32 (2026-12-31); brakuje screenów Championa, potwierdzenia w portalu i wysłania formularza.
+> S-32 jest zmergowany w `eb06b7b` (PR #1) z zaktualizowanym raportem i mapą; S-33 działa live na `master` (`5218be2`, PR #9 `ce55ef8`). Rejestr dowodów jest kompletny: URL aplikacji, 8 zrzutów (Builder + Champion), testy, mapa/raport Architecta i oba niezależne human review S-31/S-32 (2026-12-31). Pozostało potwierdzenie kryteriów w portalu i wysłanie jednego formularza z trzema odznakami.
 
 - [x] SHA commitów, wyniki testów i README zebrane: S-32 `eb06b7b` (raport `92d9549`), Champion `5218be2`/`ce55ef8`; testy `monitor` 371 `OK (skipped=1)` po teście regresyjnym PR #14 (pierwotnie 370); README i test plan w repo.
 - [x] Link do działającej aplikacji Render — wpisany do rejestru dowodów poniżej.
 - [x] Mapa repozytorium, notatki domenowe Architecta i raport ≤ 2 strony dołączone: `context/map/repo-map.md`, `context/domain/`, `context/changes/architect-check-engine/architect-report.md`.
-- [ ] Dołącz screeny z PR-a AI review: komentarz, werdykt, etykietę i wymagany check (linki do PR #6/#7/#8 są w rejestrze poniżej; brakuje zrzutów).
-- [ ] Sprawdź, że żaden dowód nie zawiera sekretów ani produkcyjnych connection stringów.
+- [x] Dołącz screeny z PR-a AI review: komentarz, werdykt, etykietę i wymagany check — `champion-01-pr6-pass-comment-label.png`, `champion-02-pr7-fail-comment-label.png`, `champion-03-pr8-fail-closed.png`, `champion-04-environment-ai-review.png`, `champion-05-branch-protection.png`.
+- [x] Sprawdź, że żaden dowód nie zawiera sekretów ani produkcyjnych connection stringów — przegląd wizualny 8 zrzutów, komentarzy human review i rejestru (2026-12-31); brak wartości sekretów/connection stringów.
 - [ ] W formularzu wybierz wszystkie trzy odznaki i wyślij komplet w jednym wybranym oknie.
 
 ## Rejestr dowodów (uzupełnić przed wysłaniem)
@@ -76,5 +76,5 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 | Architect — niezależny human review | [SebastianLat999 — issue #12](https://github.com/JacekWysopal/data-pulse/issues/12#issuecomment-8253037391) — APPROVE WITH MINOR COMMENTS (uwagi dokumentacyjne; poprawki w PR #14); zapis: `context/changes/architect-check-engine/reviews/human-review.md` | ☑ |
 | Champion — testowy PR i werdykt | PR #6 pass (`52542195791`, `ai-cr:passed`), PR #7 fail (`52542957441`, `ai-cr:failed`), PR #8 fail-closed (`52543640274`) | ☑ |
 | Champion — wymagany check w branch protection | `master` → required status check `AI Code Review` | ☑ |
-| Champion — screeny (bez sekretów) | zapisz w `context/certification/evidence/screenshots/` (patrz README) lub wklej link zewnętrzny; PR #6/#7, Environment, branch protection | ☐ |
+| Champion — screeny (bez sekretów) | `context/certification/evidence/screenshots/champion-01-pr6-pass-comment-label.png`, `champion-02-pr7-fail-comment-label.png`, `champion-03-pr8-fail-closed.png`, `champion-04-environment-ai-review.png`, `champion-05-branch-protection.png` (sprawdzone: brak wartości sekretów) | ☑ |
 | Formularz — wszystkie 3 odznaki w jednym zgłoszeniu | (jeden formularz, 3 odznaki) | ☐ |

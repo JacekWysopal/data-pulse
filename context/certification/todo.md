@@ -33,7 +33,7 @@
 - [x] **[KOD]** Fail-closed: testy jednostkowe + live PR #8 (zakazana ścieżka `.env.example`) ⇒ `failure` bez wywołania modelu (`52543640274`).
 - [x] **[KOD]** Branch protection na `master`: wymagany check `AI Code Review`.
 - [x] **[KOD]** Sprawdzony brak wycieku sekretów w logach/artefaktach/komentarzach (0 dopasowań dla wzorców sekretów).
-- [ ] **[TY]** Screeny PR #6/#7, Environment i branch protection (bez sekretów) do rejestru dowodów.
+- [x] **[TY]** Screeny PR #6/#7/#8, Environment i branch protection (bez sekretów) do rejestru dowodów — `champion-01-pr6-pass-comment-label.png` … `champion-05-branch-protection.png` w `context/certification/evidence/screenshots/` (PR #15; sprawdzone wizualnie 2026-12-31).
 
 ## Etap 4 — Baza testowa Neon (zamknięty ręcznie w UI)
 - [x] **[TY]** Utworzyć drugą bazę/projekt Neon (monitored DB) — zrobione.
@@ -46,8 +46,8 @@
 - [x] **[KOD]** Zaktualizować nieaktualne statusy: `rule-tags`, `trend-sparklines`, roadmapa M-06→done, S-31/S-32→implemented, wzmianki o Supabase w roadmapie (M-01 oznaczone historycznie).
 - [x] **[KOD]** Zaktualizować `context/certification/README.md` i `manual-checklist.md` (stan po commitach).
 - [ ] **[TY]** Potwierdzić kryteria i termin w portalu kursu; możliwość zgłoszenia 3 odznak razem.
-- [ ] **[TY]** Uzupełnić rejestr dowodów: screeny Championa (PR #6/#7, Environment, branch protection) bez sekretów — URL Render, screeny Buildera i linki do niezależnych human review S-31/S-32 są już wpisane.
-- [ ] **[TY]** Sprawdzić brak sekretów w dowodach.
+- [x] **[TY]** Uzupełnić rejestr dowodów: URL Render, 8 zrzutów (Builder + Champion), testy, mapa/raport Architecta i linki do niezależnych human review S-31/S-32 są wpisane (PR #15).
+- [x] **[TY]** Sprawdzić brak sekretów w dowodach — przegląd wizualny 8 zrzutów, komentarzy human review i rejestru; brak wartości sekretów/connection stringów (2026-12-31).
 - [ ] **[TY]** Wysłać formularz: wszystkie 3 odznaki w jednym oknie.
 
 ## Postęp prac agenta
@@ -60,3 +60,4 @@
 - 2026-12-29: Champion domknięty live: Environment `ai-review` + sekret, `AI_REVIEW_ENABLED=true`; PR #6 pozytywny (`52542195791`, pass/`ai-cr:passed`), PR #7 negatywny (`52542957441`, fail/`ai-cr:failed`), PR #8 fail-closed (`52543640274`, failure); branch protection wymaga `AI Code Review`; skan logów 0 sekretów.
 - 2026-12-29: PR #9 zmergowany (`ce55ef8`); Etap 0 domknięty przez właściciela (Render smoke/cron OK, admin i build command posprzątane, hasło Neon zrotowane) → `neon-migration` status `implemented`; Etap 4 zamknięty ręcznie w UI (druga baza, seed SQL, Connection, reguły OK/FAIL). Pozostały tylko bramki właściciela: screeny/rejestr dowodów, prawdziwe human review S-31/S-32, portal i wysłanie 3 odznak.
 - 2026-12-31: niezależne human review gotowe — MarcinKaka (S-31, issue #11) i SebastianLat999 (S-32, issue #12), oba APPROVE WITH MINOR COMMENTS; linki wpisane do rejestru. Drobne uwagi wdrożone w PR #14 (`masked_url` dla URL-i bez authority → `***` + test regresyjny, `deploy.yml` `permissions: {}`, aktualizacja shape-notes/repo-map/evidence/raportu). Pozostały: screeny, potwierdzenie w portalu i wysłanie formularza.
+- 2026-12-31: PR #14 zmergowany (`1dbce85`); dodane i sprawdzone 5 zrzutów Championa (PR #6/#7/#8, Environment, branch protection) oraz zaktualizowany rejestr dowodów (PR #15). Wszystkie 8 zrzutów bez sekretów. Pozostały wyłącznie czynności właściciela w portalu kursu i wysłanie formularza.
