@@ -13,7 +13,7 @@
 - [x] **[KOD]** `pip-audit`: podnieść Django do ≥6.1.4, `sqlparse` do 0.6.1, zaktualizować `uv.lock` i `requirements.txt`; ponowić audyt.
 - [x] **[KOD]** Uzupełnić Progress `builder-test-readiness/plan.md` (1.6, 2.4 + nowy wpis o audycie), status `implemented`.
 - [x] **[TY]** Niezależny code review zmian Buildera — [MarcinKaka, issue #11](https://github.com/JacekWysopal/data-pulse/issues/11#issuecomment-8253204859): APPROVE WITH MINOR COMMENTS; link w rejestrze; drobne uwagi wdrożone w PR #14.
-- [ ] **[TY]** Screeny działającej aplikacji i wpis do rejestru dowodów.
+- [x] **[TY]** Screeny działającej aplikacji i wpis do rejestru dowodów — `builder-01-login.png`, `builder-02-rule-run-all.png`, `builder-03-history.png` w `context/certification/evidence/screenshots/` (PR #14; sprawdzone bez sekretów).
 
 ## Etap 2 — 10xArchitect (S-32)
 - [x] **[KOD]** Zaktualizować `architect-check-engine/architect-report.md` (faktyczny SHA, bez „uncommitted”, aktualne testy, ≤2 strony).
@@ -46,7 +46,7 @@
 - [x] **[KOD]** Zaktualizować nieaktualne statusy: `rule-tags`, `trend-sparklines`, roadmapa M-06→done, S-31/S-32→implemented, wzmianki o Supabase w roadmapie (M-01 oznaczone historycznie).
 - [x] **[KOD]** Zaktualizować `context/certification/README.md` i `manual-checklist.md` (stan po commitach).
 - [ ] **[TY]** Potwierdzić kryteria i termin w portalu kursu; możliwość zgłoszenia 3 odznak razem.
-- [ ] **[TY]** Uzupełnić rejestr dowodów: screeny PR #6/#7/Environment/branch protection oraz screeny Buildera (bez sekretów) — URL Render i linki do niezależnych human review S-31/S-32 są już wpisane.
+- [ ] **[TY]** Uzupełnić rejestr dowodów: screeny Championa (PR #6/#7, Environment, branch protection) bez sekretów — URL Render, screeny Buildera i linki do niezależnych human review S-31/S-32 są już wpisane.
 - [ ] **[TY]** Sprawdzić brak sekretów w dowodach.
 - [ ] **[TY]** Wysłać formularz: wszystkie 3 odznaki w jednym oknie.
 

@@ -23,7 +23,7 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 
 - [x] Właściciel potwierdził działającą aplikację Render i wykonał ręczny smoke test (2026-12-29).
 - [x] Smoke test wykonany: logowanie, `/signup/`, utworzenie reguły, „Run all”, historia wyniku — działa (właściciel, 2026-12-29).
-- [ ] Zrób zrzuty ekranu bez URL-i baz, sekretów, danych produkcyjnych i danych innych użytkowników.
+- [x] Zrzuty Buildera bez URL-i baz, sekretów, danych produkcyjnych i innych użytkowników: `context/certification/evidence/screenshots/builder-01-login.png`, `builder-02-rule-run-all.png`, `builder-03-history.png` (sprawdzone 2026-12-31; dodane w PR #14).
 
 ## Architect — review i revision (S-32)
 
@@ -54,7 +54,7 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 
 ## Pakiet dowodów i zgłoszenie
 
-> S-32 jest zmergowany w `eb06b7b` (PR #1) z zaktualizowanym raportem i mapą; S-33 działa live na `master` (`5218be2`, PR #9 `ce55ef8`). Rejestr dowodów zawiera URL aplikacji oraz linki do obu niezależnych human review S-31/S-32 (2026-12-31); brakuje screenów, potwierdzenia w portalu i wysłania formularza.
+> S-32 jest zmergowany w `eb06b7b` (PR #1) z zaktualizowanym raportem i mapą; S-33 działa live na `master` (`5218be2`, PR #9 `ce55ef8`). Rejestr dowodów zawiera URL aplikacji, screeny Buildera oraz linki do obu niezależnych human review S-31/S-32 (2026-12-31); brakuje screenów Championa, potwierdzenia w portalu i wysłania formularza.
 
 - [x] SHA commitów, wyniki testów i README zebrane: S-32 `eb06b7b` (raport `92d9549`), Champion `5218be2`/`ce55ef8`; testy `monitor` 371 `OK (skipped=1)` po teście regresyjnym PR #14 (pierwotnie 370); README i test plan w repo.
 - [x] Link do działającej aplikacji Render — wpisany do rejestru dowodów poniżej.
@@ -68,7 +68,7 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 | Obszar | Link / ścieżka dowodu | Zweryfikowane |
 |---|---|---|
 | Builder — działająca aplikacja | https://data-pulse-cwij.onrender.com | ☑ |
-| Builder — screeny (bez sekretów) | zapisz w `context/certification/evidence/screenshots/` (patrz README) lub wklej link zewnętrzny; logowanie, reguła, „Run all”, historia | ☐ |
+| Builder — screeny (bez sekretów) | `context/certification/evidence/screenshots/builder-01-login.png`, `builder-02-rule-run-all.png`, `builder-03-history.png` (sprawdzone: brak sekretów/connection stringów) | ☑ |
 | Builder — testy i test plan | `context/foundation/test-plan.md`, `README.md`; 371 testów `OK (skipped=1)` po PR #14 (pierwotnie 370); CI zielone na PR #1/#2/#3/#5 i PR #14 | ☑ |
 | Builder — niezależny human review | [MarcinKaka — issue #11](https://github.com/JacekWysopal/data-pulse/issues/11#issuecomment-8253204859) — APPROVE WITH MINOR COMMENTS (uwagi nieblokujące; poprawki w PR #14); zapis: `context/changes/builder-test-readiness/reviews/human-review.md` | ☑ |
 | Architect — mapa i notatki domenowe | `context/map/repo-map.md`, `context/domain/monitoring-bounded-context.md`, `context/domain/check-evaluation.md` | ☑ |
