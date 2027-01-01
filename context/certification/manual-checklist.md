@@ -32,7 +32,7 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 
 - [x] Właściciel potwierdził działającą aplikację Render i wykonał ręczny smoke test (2026-12-29).
 - [x] Smoke test wykonany: logowanie, `/signup/`, utworzenie reguły, „Run all”, historia wyniku — działa (właściciel, 2026-12-29).
-- [x] Zrzuty Buildera bez URL-i baz, sekretów, danych produkcyjnych i innych użytkowników: `context/certification/evidence/screenshots/builder-01-login.png`, `builder-02-rule-run-all.png`, `builder-03-history.png` (sprawdzone 2026-12-31; dodane w PR #14).
+- [x] Zrzuty Buildera bez URL-i baz, sekretów, danych produkcyjnych i innych użytkowników: `context/certification/evidence/screenshots/builder-01-login.png`, `builder-02-rule-run-all.png`, `builder-03-history.png` (sprawdzone 2026-12-31; dodane w PR #14) oraz `builder-04-rule-form.png`, `builder-05-tests-passing.png` (sprawdzone 2027-01-01; dodane w formularzu Builder).
 
 ## Architect — review i revision (S-32)
 
@@ -66,22 +66,22 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 
 ## Pakiet dowodów i zgłoszenie
 
-> S-32 jest zmergowany w `eb06b7b` (PR #1) z zaktualizowanym raportem i mapą; S-33 działa live na `master` (`5218be2`, PR #9 `ce55ef8`). Rejestr dowodów jest **kompletny** (10 zrzutów, URL, testy, raport/artefakty, human review). Pozostało wyłącznie wysłanie **obu formularzy** (Builder + Architect/Champion) w Terminie 3 do **2027-01-10 23:59**, z wybraniem 3 odznak.
+> S-32 jest zmergowany w `eb06b7b` (PR #1) z zaktualizowanym raportem i mapą; S-33 działa live na `master` (`5218be2`, PR #9 `ce55ef8`). Rejestr dowodów jest **kompletny** (12 zrzutów, URL, testy, raport/artefakty, human review). **Oba formularze wysłane 2027-01-01** w Terminie 3: 10xBuilder o 22:02 (wybrane 3 odznaki w portalu) oraz 10xArchitect/10xChampion o 22:13 (obie odznaki, raport + 3 wymagane screeny Championa). Oba potwierdzenia e-mail od support@brave.courses otrzymane 2027-01-01 (22:02 i 22:13) i zapisane przez właściciela. Termin 3 zamyka się 2027-01-10 23:59; po jego zamknięciu trenerzy mają do 14 dni na feedback.
 
 - [x] SHA commitów, wyniki testów i README zebrane: S-32 `eb06b7b` (raport `92d9549`), Champion `5218be2`/`ce55ef8`; testy `monitor` 371 `OK (skipped=1)` po teście regresyjnym PR #14 (pierwotnie 370); README i test plan w repo.
 - [x] Link do działającej aplikacji Render — wpisany do rejestru dowodów poniżej.
 - [x] Mapa repozytorium, notatki domenowe Architecta i raport ≤ 2 strony dołączone: `context/map/repo-map.md`, `context/domain/`, `context/changes/architect-check-engine/architect-report.md`.
 - [x] Screeny PR #6/#7/#8 (komentarz, werdykt, etykieta, checki) oraz Environment/branch protection dołączone: `champion-01`…`champion-05`.
 - [x] Dołącz wymagane przez kurs screeny Championa: **widok pipeline'u z jobami** (`champion-06-pipeline-jobs.png`) i **logi joba review** (`champion-07-review-job-logs.png`).
-- [x] Sprawdź, że żaden dowód nie zawiera sekretów ani produkcyjnych connection stringów — wszystkie 10 zrzutów sprawdzone wizualnie (2026-12-31); w logach brak wartości `api-key`, w Environment tylko nazwa sekretu.
-- [ ] Wyślij **oba formularze** (10xBuilder oraz 10xArchitect/10xChampion) w Terminie 3 do **2027-01-10 23:59**; w formularzu dodatkowym wybierz Architect i/lub Champion.
+- [x] Sprawdź, że żaden dowód nie zawiera sekretów ani produkcyjnych connection stringów — wszystkie 12 zrzutów sprawdzone wizualnie (2026-12-31 oraz 2027-01-01); w logach brak wartości `api-key`, w Environment tylko nazwa sekretu.
+- [x] Wyślij **oba formularze** (10xBuilder oraz 10xArchitect/10xChampion) w Terminie 3 do **2027-01-10 23:59**; w formularzu dodatkowym wybierz Architect i/lub Champion — **wysłane 2027-01-01**: Builder 22:02 (potwierdzenie 22:02), Architect/Champion 22:13 (potwierdzenie 22:13), oba e-maile od support@brave.courses zapisane przez właściciela.
 
-## Rejestr dowodów (uzupełnić przed wysłaniem)
+## Rejestr dowodów (komplet — zgłoszone 2027-01-01)
 
 | Obszar | Link / ścieżka dowodu | Zweryfikowane |
 |---|---|---|
 | Builder — działająca aplikacja | https://data-pulse-cwij.onrender.com | ☑ |
-| Builder — screeny (bez sekretów) | `context/certification/evidence/screenshots/builder-01-login.png`, `builder-02-rule-run-all.png`, `builder-03-history.png` (sprawdzone: brak sekretów/connection stringów) | ☑ |
+| Builder — screeny (bez sekretów) | `context/certification/evidence/screenshots/builder-01-login.png`, `builder-02-rule-run-all.png`, `builder-03-history.png`, `builder-04-rule-form.png`, `builder-05-tests-passing.png` (sprawdzone: brak sekretów/connection stringów) | ☑ |
 | Builder — testy i test plan | `context/foundation/test-plan.md`, `README.md`; 371 testów `OK (skipped=1)` po PR #14 (pierwotnie 370); CI zielone na PR #1/#2/#3/#5 i PR #14 | ☑ |
 | Builder — niezależny human review | [MarcinKaka — issue #11](https://github.com/JacekWysopal/data-pulse/issues/11#issuecomment-8253204859) — APPROVE WITH MINOR COMMENTS (uwagi nieblokujące; poprawki w PR #14); zapis: `context/changes/builder-test-readiness/reviews/human-review.md` | ☑ |
 | Architect — mapa i notatki domenowe | `context/map/repo-map.md`, `context/domain/monitoring-bounded-context.md`, `context/domain/check-evaluation.md` | ☑ |
@@ -93,4 +93,4 @@ Ten plik zawiera wyłącznie czynności wymagające dostępu właściciela do ze
 | Champion — widok pipeline'u z jobami (wymagany) | `context/certification/evidence/screenshots/champion-06-pipeline-jobs.png` (run #22, joby `resolve`/`review`/`publish`; sprawdzone bez sekretów) | ☑ |
 | Champion — logi joba review (wymagany) | `context/certification/evidence/screenshots/champion-07-review-job-logs.png` (job `review`: `Run AI reviewer` + upload wyniku; sprawdzone bez sekretów) | ☑ |
 | Champion — Environment i branch protection (dodatkowe) | `champion-04-environment-ai-review.png`, `champion-05-branch-protection.png` (sprawdzone bez sekretów) | ☑ |
-| Formularze — Builder + Architect/Champion w Terminie 3 | Termin 3 do 2027-01-10 23:59; dwa osobne formularze, wszystkie 3 odznaki w jednym oknie | ☐ |
+| Formularze — Builder + Architect/Champion w Terminie 3 | Builder: wysłany 2027-01-01 22:02, potwierdzenie e-mail 22:02; Architect/Champion: wysłany 2027-01-01 22:13 (raport `architect-report.md` + screeny `champion-06`, `champion-07`, `champion-01`), potwierdzenie e-mail 22:13; oba w Terminie 3, potwierdzenia zapisane przez właściciela | ☑ |
