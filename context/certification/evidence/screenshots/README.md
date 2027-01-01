@@ -15,11 +15,13 @@ Jeśli przypadkiem coś widać — **usuń plik i zrób zrzut ponownie**, nie wk
 
 ## Proponowane nazwy plików
 
-Builder (S-31):
+Builder (S-31) — stan 2027-01-01: wszystkie 5 sprawdzone i wysłane w formularzu Buildera:
 
-- `builder-01-login.png` — ekran logowania / zalogowany widok aplikacji Render
-- `builder-02-rule-run-all.png` — utworzona reguła + „Run all”
-- `builder-03-history.png` — historia wyniku reguły
+- `builder-01-login.png` — ekran logowania / zalogowany widok aplikacji Render (opcjonalny)
+- `builder-02-rule-run-all.png` — strona główna po zalogowaniu: utworzona reguła + „Run all”
+- `builder-03-history.png` — historia wyniku reguły (prezentacja danych)
+- `builder-04-rule-form.png` — formularz dodawania reguły (Main Feature #1: data entry)
+- `builder-05-tests-passing.png` — zielony job CI `test` z `Run Django tests`, `Ran 371 tests ... OK (skipped=1)` (Passing Test(s))
 
 Champion (S-33) — wymagane przez kurs M5L2-L3 (stan 2026-12-31: wszystkie 3 dodane i sprawdzone):
 
